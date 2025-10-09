@@ -1,0 +1,28 @@
+{
+  "name": "pipeline",
+  "version": "0.0.1",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "vite build",
+    "start": "vite-node src/index.ts",
+    "check-job": "vite-node src/check-job.ts",
+    "discover": "vite-node src/discover-players.ts",
+    "backfill-ids": "vite-node src/backfill-player-ids.ts",
+    "lint": "echo lint",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@workspace/database": "workspace:*",
+    "convex": "^1.25.4",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.5",
+    "@workspace/eslint-config": "workspace:^",
+    "@workspace/typescript-config": "workspace:*",
+    "typescript": "^5.9.2",
+    "vite": "^6.0.7",
+    "vite-node": "^2.1.8"
+  }
+}
