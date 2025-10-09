@@ -1,0 +1,313 @@
+Schema,Field,Type,Category,Player Comparison Value,Improvement Recommendation Value,Champion Relevance,Role Relevance,Remarks
+AccountDto,puuid,string,Identity,High,Low,Low,Low,Essential for linking player data across APIs
+AccountDto,gameName,string,Identity,Low,Low,Low,Low,Display name only
+AccountDto,tagLine,string,Identity,Low,Low,Low,Low,Display identifier only
+LeagueEntryDto,leagueId,string,Rank,Low,Low,Low,Low,League grouping identifier
+LeagueEntryDto,queueType,string,Rank,High,Medium,Low,Low,Essential for comparing players in same queue type
+LeagueEntryDto,tier,string,Rank,High,High,Low,Low,Primary rank indicator for skill comparison
+LeagueEntryDto,rank,string,Rank,High,High,Low,Low,Division within tier for granular comparison
+LeagueEntryDto,puuid,string,Identity,High,Low,Low,Low,Player identifier for linking
+LeagueEntryDto,leaguePoints,number,Rank,High,High,Low,Low,Precise skill metric for close comparisons
+LeagueEntryDto,wins,number,Performance,High,High,Low,Low,Win rate calculation and trend analysis
+LeagueEntryDto,losses,number,Performance,High,High,Low,Low,Win rate calculation and trend analysis
+LeagueEntryDto,veteran,boolean,Status,Low,Low,Low,Low,Decorative status flag
+LeagueEntryDto,inactive,boolean,Status,Low,Low,Low,Low,Activity indicator only
+LeagueEntryDto,freshBlood,boolean,Status,Low,Low,Low,Low,Decorative status flag
+LeagueEntryDto,hotStreak,boolean,Status,Medium,Medium,Low,Low,Short-term performance indicator
+MatchDto.metadata,dataVersion,string,Metadata,Low,Low,Low,Low,API version tracking
+MatchDto.metadata,matchId,string,Identity,High,Low,Low,Low,Match identifier for analysis
+MatchDto.metadata,participants,string[],Identity,High,Low,Low,Low,Player roster for match context
+MatchDto.info,endOfGameResult,string,Outcome,Low,Low,Low,Low,Match result descriptor
+MatchDto.info,gameCreation,number,Metadata,Low,Low,Low,Low,Timestamp for temporal analysis
+MatchDto.info,gameDuration,number,Context,Medium,Medium,Low,Low,Game length affects stat interpretation
+MatchDto.info,gameEndTimestamp,number,Metadata,Low,Low,Low,Low,Timestamp for temporal analysis
+MatchDto.info,gameId,number,Identity,High,Low,Low,Low,Match identifier
+MatchDto.info,gameMode,string,Context,High,Medium,Low,Low,Different modes require different strategies
+MatchDto.info,gameName,string,Metadata,Low,Low,Low,Low,Descriptive only
+MatchDto.info,gameStartTimestamp,number,Metadata,Medium,Low,Low,Low,Recency weighting for trends
+MatchDto.info,gameType,string,Context,High,Medium,Low,Low,Filter for ranked vs other types
+MatchDto.info,gameVersion,string,Context,Medium,Medium,Low,Low,Patch-specific meta considerations
+MatchDto.info,mapId,number,Context,Medium,Low,Low,Low,Map-specific strategies
+MatchDto.info,platformId,string,Metadata,Low,Low,Low,Low,Server region identifier
+MatchDto.info,queueId,number,Context,High,High,Low,Low,Critical for comparing similar game types
+MatchDto.info,tournamentCode,string,Metadata,Low,Low,Low,Low,Tournament identifier if applicable
+ParticipantDto,puuid,string,Identity,High,Low,Low,Low,Player identifier
+ParticipantDto,summonerId,string,Identity,High,Low,Low,Low,Legacy player identifier
+ParticipantDto,summonerName,string,Identity,Low,Low,Low,Low,Display name
+ParticipantDto,summonerLevel,number,Identity,Low,Low,Low,Low,Account level (not skill)
+ParticipantDto,riotIdGameName,string,Identity,Low,Low,Low,Low,Display identifier
+ParticipantDto,riotIdTagline,string,Identity,Low,Low,Low,Low,Display identifier
+ParticipantDto,participantId,number,Identity,Low,Low,Low,Low,Match-specific ID
+ParticipantDto,teamId,number,Context,Medium,Low,Low,Low,Team assignment for match
+ParticipantDto,profileIcon,number,Identity,Low,Low,Low,Low,Cosmetic only
+ParticipantDto,individualPosition,string,Context,High,High,Low,High,Role-specific comparisons essential
+ParticipantDto,teamPosition,string,Context,High,High,Low,High,Position for role analysis
+ParticipantDto,lane,string,Context,High,High,Low,High,Lane assignment for metrics
+ParticipantDto,role,string,Context,High,High,Low,High,Role classification for comparison
+ParticipantDto,championId,number,Context,High,High,High,Low,Champion mastery and matchup analysis
+ParticipantDto,championName,string,Context,High,High,High,Low,Readable champion identifier
+ParticipantDto,championTransform,number,Context,Low,Low,High,Low,Champion form (e.g., Kayn)
+ParticipantDto,champLevel,number,Performance,High,High,Low,Low,Experience gain efficiency metric
+ParticipantDto,champExperience,number,Performance,High,High,Low,Low,XP advantage tracking
+ParticipantDto,kills,number,Combat,High,High,Low,Medium,Core KDA metric; more important for carries
+ParticipantDto,deaths,number,Combat,High,High,Low,Low,Critical for KDA and death reduction improvement
+ParticipantDto,assists,number,Combat,High,High,Low,Medium,Team contribution; more important for supports
+ParticipantDto,doubleKills,number,Combat,Medium,Medium,Medium,Medium,More relevant for burst/assassin champions
+ParticipantDto,tripleKills,number,Combat,Medium,Medium,Medium,Medium,More relevant for AOE/reset champions
+ParticipantDto,quadraKills,number,Combat,Medium,Low,Medium,Low,Champion-dependent multikill potential
+ParticipantDto,pentaKills,number,Combat,Medium,Low,Medium,Low,Champion-dependent multikill potential
+ParticipantDto,unrealKills,number,Combat,Low,Low,Low,Low,Extremely rare event
+ParticipantDto,largestKillingSpree,number,Combat,Medium,Medium,Low,Low,Consistency and positioning metric
+ParticipantDto,largestMultiKill,number,Combat,Medium,Low,Medium,Low,Peak performance indicator
+ParticipantDto,killingSprees,number,Combat,Medium,Medium,Low,Low,Consistency metric
+ParticipantDto,bountyLevel,number,Combat,Low,Medium,Low,Low,Shutdown value tracking
+ParticipantDto,totalDamageDealt,number,Damage,High,High,Low,Low,Overall damage output
+ParticipantDto,totalDamageDealtToChampions,number,Damage,High,High,Medium,High,Critical for carries; varies by role
+ParticipantDto,totalDamageTaken,number,Damage,High,High,Medium,High,Critical for tanks; champion durability factor
+ParticipantDto,physicalDamageDealt,number,Damage,Medium,Medium,High,Low,Champion damage type dependent
+ParticipantDto,physicalDamageDealtToChampions,number,Damage,High,High,High,Medium,AD champion metric
+ParticipantDto,magicDamageDealt,number,Damage,Medium,Medium,High,Low,Champion damage type dependent
+ParticipantDto,magicDamageDealtToChampions,number,Damage,High,High,High,Medium,AP champion metric
+ParticipantDto,trueDamageDealt,number,Damage,Medium,Medium,High,Low,Champion kit dependent (Vayne, Fiora, etc)
+ParticipantDto,trueDamageDealtToChampions,number,Damage,Medium,Medium,High,Low,True damage champions only
+ParticipantDto,largestCriticalStrike,number,Damage,Low,Low,High,Low,Crit-based champions only
+ParticipantDto,damageDealtToBuildings,number,Damage,High,High,Medium,High,More important for split pushers/ADCs
+ParticipantDto,damageDealtToObjectives,number,Damage,High,High,Medium,High,Critical for junglers and objective-focused roles
+ParticipantDto,damageDealtToTurrets,number,Damage,High,High,Medium,High,Split push champions and ADC role
+ParticipantDto,totalHeal,number,Healing,Medium,Medium,High,Low,Champion-specific (sustain champions)
+ParticipantDto,totalHealsOnTeammates,number,Healing,Medium,High,High,High,Support/enchanter champions only
+ParticipantDto,totalDamageShieldedOnTeammates,number,Healing,Medium,High,High,High,Shielding support champions only
+ParticipantDto,totalUnitsHealed,number,Healing,Low,Medium,High,High,Support healing frequency
+ParticipantDto,damageSelfMitigated,number,Mitigation,High,High,High,High,Tank/bruiser champions and frontline roles
+ParticipantDto,physicalDamageTaken,number,Mitigation,Medium,Medium,Medium,Medium,Itemization considerations
+ParticipantDto,magicDamageTaken,number,Mitigation,Medium,Medium,Medium,Medium,Itemization considerations
+ParticipantDto,trueDamageTaken,number,Mitigation,Medium,Medium,Low,Low,Limited actionability
+ParticipantDto,goldEarned,number,Economy,High,High,Low,Medium,More critical for scaling roles
+ParticipantDto,goldSpent,number,Economy,Medium,High,Low,Low,Gold efficiency indicator
+ParticipantDto,totalMinionsKilled,number,Economy,High,High,Low,High,Critical for laners; less for supports
+ParticipantDto,neutralMinionsKilled,number,Economy,High,High,Low,High,Critical for junglers
+ParticipantDto,visionScore,number,Vision,High,High,Low,High,More critical for supports and junglers
+ParticipantDto,wardsPlaced,number,Vision,High,High,Low,High,Role-dependent importance
+ParticipantDto,wardsKilled,number,Vision,High,High,Low,High,Vision denial importance by role
+ParticipantDto,detectorWardsPlaced,number,Vision,Medium,High,Low,High,Support/jungle priority metric
+ParticipantDto,visionWardsBoughtInGame,number,Vision,Medium,High,Low,High,Vision investment by role
+ParticipantDto,sightWardsBoughtInGame,number,Vision,Low,Low,Low,Low,Legacy metric (free wards now)
+ParticipantDto,turretKills,number,Objectives,High,High,Low,Medium,More important for top/ADC roles
+ParticipantDto,turretTakedowns,number,Objectives,High,High,Low,Low,Objective contribution
+ParticipantDto,turretsLost,number,Objectives,Medium,Medium,Low,Medium,Defensive metric by role
+ParticipantDto,inhibitorKills,number,Objectives,High,High,Low,Low,Late game objective metric
+ParticipantDto,inhibitorTakedowns,number,Objectives,High,High,Low,Low,Objective participation
+ParticipantDto,inhibitorsLost,number,Objectives,Medium,Medium,Low,Low,Defensive metric
+ParticipantDto,objectivesStolen,number,Objectives,High,High,Medium,High,Critical for junglers with execute abilities
+ParticipantDto,objectivesStolenAssists,number,Objectives,Medium,High,Low,Medium,Objective contest participation
+ParticipantDto,baronKills,number,Objectives,High,High,Low,Medium,Jungle/smite role importance
+ParticipantDto,dragonKills,number,Objectives,High,High,Low,Medium,Jungle/smite role importance
+ParticipantDto,nexusKills,number,Objectives,Low,Low,Low,Low,Always 0 or 1 per game
+ParticipantDto,nexusLost,number,Objectives,Low,Low,Low,Low,Always 0 or 1 per game
+ParticipantDto,nexusTakedowns,number,Objectives,Low,Low,Low,Low,Win indicator
+ParticipantDto,timeCCingOthers,number,CC,High,High,High,Medium,High for CC-heavy champions; important for tanks/supports
+ParticipantDto,totalTimeCCDealt,number,CC,High,High,High,Medium,Champion CC kit dependent
+ParticipantDto,totalTimeSpentDead,number,Time,High,High,Low,Low,Critical for uptime improvement
+ParticipantDto,timePlayed,number,Time,Low,Low,Low,Low,Match duration duplicate
+ParticipantDto,item0,number,Build,High,High,Medium,Medium,Champion/role build optimization
+ParticipantDto,item1,number,Build,High,High,Medium,Medium,Champion/role build optimization
+ParticipantDto,item2,number,Build,High,High,Medium,Medium,Champion/role build optimization
+ParticipantDto,item3,number,Build,High,High,Medium,Medium,Champion/role build optimization
+ParticipantDto,item4,number,Build,High,High,Medium,Medium,Champion/role build optimization
+ParticipantDto,item5,number,Build,High,High,Medium,Medium,Champion/role build optimization
+ParticipantDto,item6,number,Build,Medium,Medium,Low,Low,Trinket selection by role
+ParticipantDto,summoner1Id,number,Build,High,High,Medium,High,Champion and role dependent
+ParticipantDto,summoner2Id,number,Build,High,High,Medium,High,Champion and role dependent
+ParticipantDto,summoner1Casts,number,Build,Medium,High,Medium,Medium,Spell usage efficiency
+ParticipantDto,summoner2Casts,number,Build,Medium,High,Medium,Medium,Spell usage efficiency
+ParticipantDto,perks,object,Build,High,High,High,Medium,Champion-specific rune optimization with role considerations
+ParticipantDto,win,boolean,Outcome,High,High,Low,Low,Primary outcome metric
+ParticipantDto,gameEndedInEarlySurrender,boolean,Outcome,Low,Low,Low,Low,Match validity flag
+ParticipantDto,gameEndedInSurrender,boolean,Outcome,Low,Medium,Low,Low,Completion indicator
+ParticipantDto,teamEarlySurrendered,boolean,Outcome,Low,Low,Low,Low,Match validity flag
+ParticipantDto,longestTimeSpentLiving,number,Performance,Medium,Medium,Medium,Medium,Positioning; assassins vs tanks differ
+ParticipantDto,firstBloodKill,boolean,Performance,Medium,High,Medium,High,More important for aggressive laners/junglers
+ParticipantDto,firstBloodAssist,boolean,Performance,Medium,High,Low,High,Early game contribution by role
+ParticipantDto,firstTowerKill,boolean,Performance,Medium,High,Medium,Medium,Early objective priority
+ParticipantDto,firstTowerAssist,boolean,Performance,Medium,High,Low,Medium,Early objective participation
+ParticipantDto,consumablesPurchased,number,Economy,Low,Medium,Low,Low,Resource management
+ParticipantDto,itemsPurchased,number,Economy,Low,Medium,Low,Low,Back timing indicator
+ParticipantDto,spell1Casts,number,Performance,High,High,High,Low,Champion-specific ability usage (Q)
+ParticipantDto,spell2Casts,number,Performance,High,High,High,Low,Champion-specific ability usage (W)
+ParticipantDto,spell3Casts,number,Performance,High,High,High,Low,Champion-specific ability usage (E)
+ParticipantDto,spell4Casts,number,Performance,High,High,High,Low,Ultimate usage frequency (R)
+ParticipantDto,totalAllyJungleMinionsKilled,number,Economy,Medium,Medium,Low,High,Jungle proximity for laners
+ParticipantDto,totalEnemyJungleMinionsKilled,number,Economy,High,High,Low,High,Critical for jungle invade by role
+ParticipantDto,eligibleForProgression,boolean,Metadata,Low,Low,Low,Low,System flag
+ParticipantDto,allInPings,number,Communication,Low,Medium,Low,Medium,Engagement role communication
+ParticipantDto,assistMePings,number,Communication,Low,Medium,Low,Medium,Support request patterns
+ParticipantDto,basicPings,number,Communication,Low,Low,Low,Low,Generic ping usage
+ParticipantDto,commandPings,number,Communication,Low,Medium,Low,Medium,Shotcalling patterns
+ParticipantDto,dangerPings,number,Communication,Low,Medium,Low,Medium,Awareness indicator
+ParticipantDto,enemyMissingPings,number,Communication,Medium,High,Low,High,More critical for mid laners
+ParticipantDto,enemyVisionPings,number,Communication,Medium,High,Low,High,Vision awareness by role
+ParticipantDto,getBackPings,number,Communication,Low,Medium,Low,Medium,Defensive awareness
+ParticipantDto,holdPings,number,Communication,Low,Medium,Low,Medium,Patience communication
+ParticipantDto,needVisionPings,number,Communication,Low,Medium,Low,High,Support request for vision
+ParticipantDto,onMyWayPings,number,Communication,Low,Medium,Low,High,Rotation communication (supports/junglers)
+ParticipantDto,pushPings,number,Communication,Low,Medium,Low,Medium,Macro communication
+ParticipantDto,retreatPings,number,Communication,Low,Medium,Low,Medium,Defensive communication
+ParticipantDto,visionClearedPings,number,Communication,Low,Medium,Low,High,Vision communication (supports)
+ParticipantDto,PlayerScore0-11,number,Legacy,Low,Low,Low,Low,Deprecated fields not in use
+ParticipantDto,missions,object,Legacy,Low,Low,Low,Low,Deprecated object not in use
+ParticipantDto,placement,number,Arena,Low,Low,Low,Low,Not applicable to ranked SR
+ParticipantDto,playerAugment1-6,number,Arena,Low,Low,Low,Low,Not applicable to ranked SR
+ParticipantDto,playerSubteamId,number,Arena,Low,Low,Low,Low,Not applicable to ranked SR
+ParticipantDto,subteamPlacement,number,Arena,Low,Low,Low,Low,Not applicable to ranked SR
+ChallengesDto,12AssistStreakCount,number,Challenge,Medium,Medium,Low,Medium,Support/team fight role importance
+ChallengesDto,baronBuffGoldAdvantageOverThreshold,number,Challenge,Medium,Medium,Low,Low,Baron utilization
+ChallengesDto,controlWardTimeCoverageInRiverOrEnemyHalf,number,Challenge,High,High,Low,High,Critical for supports and junglers
+ChallengesDto,earliestBaron,number,Challenge,Medium,Medium,Low,Medium,Objective timing (jungle)
+ChallengesDto,earliestDragonTakedown,number,Challenge,Medium,High,Low,High,Early dragon priority (jungle)
+ChallengesDto,earliestElderDragon,number,Challenge,Low,Medium,Low,Medium,Late game timing
+ChallengesDto,earlyLaningPhaseGoldExpAdvantage,number,Challenge,High,High,Medium,High,Champion/role laning strength
+ChallengesDto,fasterSupportQuestCompletion,number,Challenge,Medium,High,Low,High,Support role only
+ChallengesDto,fastestLegendary,number,Challenge,Medium,Medium,Medium,Medium,Snowball champions (carries)
+ChallengesDto,hadAfkTeammate,number,Challenge,Low,Low,Low,Low,Match validity indicator
+ChallengesDto,highestChampionDamage,number,Challenge,High,High,Medium,High,Carry roles and DPS champions
+ChallengesDto,highestCrowdControlScore,number,Challenge,High,High,High,High,CC champions and tank/support roles
+ChallengesDto,highestWardKills,number,Challenge,Medium,High,Low,High,Vision control roles
+ChallengesDto,junglerKillsEarlyJungle,number,Challenge,High,High,Low,High,Jungler clear speed
+ChallengesDto,killsOnLanersEarlyJungleAsJungler,number,Challenge,High,High,Low,High,Jungler gank effectiveness
+ChallengesDto,laningPhaseGoldExpAdvantage,number,Challenge,High,High,Medium,High,Lane dominance by champion/role
+ChallengesDto,legendaryCount,number,Challenge,Medium,Medium,Medium,Medium,Snowball success for carries
+ChallengesDto,maxCsAdvantageOnLaneOpponent,number,Challenge,High,High,Medium,High,Farming champions and carry roles
+ChallengesDto,maxLevelLeadLaneOpponent,number,Challenge,High,High,Low,High,Lane advantage by role
+ChallengesDto,mostWardsDestroyedOneSweeper,number,Challenge,Medium,High,Low,High,Vision denial efficiency (support/jungle)
+ChallengesDto,mythicItemUsed,number,Challenge,Medium,Medium,Medium,Medium,Item completion timing
+ChallengesDto,playedChampSelectPosition,number,Challenge,High,Low,Low,High,Position confirmation
+ChallengesDto,soloTurretsLategame,number,Challenge,Medium,High,High,High,Split push champions and side lane roles
+ChallengesDto,takedownsFirst25Minutes,number,Challenge,High,High,Low,High,Early-mid game impact by role
+ChallengesDto,teleportTakedowns,number,Challenge,Medium,High,Low,High,Top lane TP usage
+ChallengesDto,thirdInhibitorDestroyedTime,number,Challenge,Low,Low,Low,Low,Rare event
+ChallengesDto,threeWardsOneSweeperCount,number,Challenge,Low,Medium,Low,Medium,Vision control burst
+ChallengesDto,visionScoreAdvantageLaneOpponent,number,Challenge,High,High,Low,High,Vision superiority in lane (support)
+ChallengesDto,InfernalScalePickup,number,Challenge,Low,Low,Low,Low,Mode-specific
+ChallengesDto,fistBumpParticipation,number,Challenge,Low,Low,Low,Low,Cosmetic interaction
+ChallengesDto,voidMonsterKill,number,Challenge,Medium,Medium,Low,High,Void Grubs (jungle/top)
+ChallengesDto,abilityUses,number,Challenge,High,High,High,Low,Champion ability usage frequency
+ChallengesDto,acesBefore15Minutes,number,Challenge,Medium,Medium,Low,Low,Early team fight wins
+ChallengesDto,alliedJungleMonsterKills,number,Challenge,Medium,Medium,Low,High,Jungle proximity (laners)
+ChallengesDto,baronTakedowns,number,Challenge,High,High,Low,Medium,Baron participation (jungle priority)
+ChallengesDto,blastConeOppositeOpponentCount,number,Challenge,Low,Low,Low,Low,Niche mechanic
+ChallengesDto,bountyGold,number,Challenge,Medium,Medium,Low,Medium,Shutdown gold (playmaking roles)
+ChallengesDto,buffsStolen,number,Challenge,High,High,Low,High,Jungler invade success
+ChallengesDto,completeSupportQuestInTime,number,Challenge,Medium,High,Low,High,Support role only
+ChallengesDto,controlWardsPlaced,number,Challenge,High,High,Low,High,Critical for supports and junglers
+ChallengesDto,damagePerMinute,number,Challenge,High,High,Medium,High,Champion DPS and carry roles
+ChallengesDto,damageTakenOnTeamPercentage,number,Challenge,High,High,High,High,Tank champions and frontline roles
+ChallengesDto,dancedWithRiftHerald,number,Challenge,Low,Low,Low,Low,Cosmetic interaction
+ChallengesDto,deathsByEnemyChamps,number,Challenge,High,High,Low,Low,Death source analysis
+ChallengesDto,dodgeSkillShotsSmallWindow,number,Challenge,Medium,High,Medium,Low,Mechanical skill; mobile champions
+ChallengesDto,doubleAces,number,Challenge,Low,Low,Low,Low,Rare event
+ChallengesDto,dragonTakedowns,number,Challenge,High,High,Low,High,Dragon participation (jungle priority)
+ChallengesDto,legendaryItemUsed,number[],Challenge,Medium,Medium,Medium,Medium,Item build pattern
+ChallengesDto,effectiveHealAndShielding,number,Challenge,High,High,High,High,Enchanter champions and support role
+ChallengesDto,elderDragonKillsWithOpposingSoul,number,Challenge,Low,Low,Low,Low,Rare scenario
+ChallengesDto,elderDragonMultikills,number,Challenge,Low,Low,Low,Low,Elder buff usage
+ChallengesDto,enemyChampionImmobilizations,number,Challenge,High,High,High,Medium,CC champions and tank/support roles
+ChallengesDto,enemyJungleMonsterKills,number,Challenge,High,High,Low,High,Counter-jungling metric (jungle primary)
+ChallengesDto,epicMonsterKillsNearEnemyJungler,number,Challenge,High,High,Low,High,Objective contest (jungle primary)
+ChallengesDto,epicMonsterKillsWithin30SecondsOfSpawn,number,Challenge,Medium,High,Low,High,Objective timing (jungle)
+ChallengesDto,epicMonsterSteals,number,Challenge,High,High,Medium,High,Smite/execute champions and jungle role
+ChallengesDto,epicMonsterStolenWithoutSmite,number,Challenge,Medium,Medium,High,Medium,Burst champions with execute abilities
+ChallengesDto,firstTurretKilled,number,Challenge,Medium,High,Low,Medium,First tower participation
+ChallengesDto,firstTurretKilledTime,number,Challenge,Medium,High,Low,Medium,First tower timing
+ChallengesDto,flawlessAces,number,Challenge,Low,Low,Low,Low,Rare perfect team fights
+ChallengesDto,fullTeamTakedown,number,Challenge,Medium,Medium,Low,Low,Team fight coordination
+ChallengesDto,gameLength,number,Challenge,Medium,Medium,Low,Low,Normalization factor
+ChallengesDto,getTakedownsInAllLanesEarlyJungleAsLaner,number,Challenge,Medium,Medium,Low,High,Roaming effectiveness (mid primarily)
+ChallengesDto,goldPerMinute,number,Challenge,High,High,Low,High,Critical normalized economy by role
+ChallengesDto,hadOpenNexus,number,Challenge,Low,Low,Low,Low,Comeback indicator
+ChallengesDto,immobilizeAndKillWithAlly,number,Challenge,Medium,High,High,Medium,CC champions and coordination
+ChallengesDto,initialBuffCount,number,Challenge,High,High,Low,High,Jungle start efficiency
+ChallengesDto,initialCrabCount,number,Challenge,High,High,Low,High,Early scuttle control (jungle)
+ChallengesDto,jungleCsBefore10Minutes,number,Challenge,High,High,Low,High,Jungler clear speed metric
+ChallengesDto,junglerTakedownsNearDamagedEpicMonster,number,Challenge,High,High,Low,High,Objective fight (jungle)
+ChallengesDto,kTurretsDestroyedBeforePlatesFall,number,Challenge,High,High,Medium,High,Plate gold (siege champions and bot/top)
+ChallengesDto,kda,number,Challenge,High,High,Low,Medium,Core performance ratio by role
+ChallengesDto,killAfterHiddenWithAlly,number,Challenge,Low,Medium,Medium,Medium,Stealth champions and picks
+ChallengesDto,killParticipation,number,Challenge,High,High,Low,High,Critical team contribution by role
+ChallengesDto,killedChampTookFullTeamDamageSurvived,number,Challenge,Low,Medium,High,Medium,Tank champions durability
+ChallengesDto,killingSprees,number,Challenge,Medium,Medium,Low,Low,Consistency metric
+ChallengesDto,killsNearEnemyTurret,number,Challenge,Medium,High,Medium,Medium,Dive champions and execution
+ChallengesDto,killsOnOtherLanesEarlyJungleAsLaner,number,Challenge,Medium,High,Low,High,Roaming impact (mid/support)
+ChallengesDto,killsOnRecentlyHealedByAramPack,number,Challenge,Low,Low,Low,Low,ARAM specific
+ChallengesDto,killsUnderOwnTurret,number,Challenge,Medium,Medium,Low,Low,Defensive kills
+ChallengesDto,killsWithHelpFromEpicMonster,number,Challenge,Medium,Medium,Low,Low,Buff utilization
+ChallengesDto,knockEnemyIntoTeamAndKill,number,Challenge,Low,Medium,High,Low,Champion-specific mechanic (Poppy, Vayne, etc)
+ChallengesDto,landSkillShotsEarlyGame,number,Challenge,High,High,High,Medium,Skillshot champions accuracy
+ChallengesDto,laneMinionsFirst10Minutes,number,Challenge,High,High,Low,High,Early CS by role (laners)
+ChallengesDto,lostAnInhibitor,number,Challenge,Low,Low,Low,Low,Defensive metric
+ChallengesDto,maxKillDeficit,number,Challenge,Medium,Medium,Low,Low,Comeback potential
+ChallengesDto,mejaisFullStackInTime,number,Challenge,Low,Low,High,Low,Snowball AP champions only
+ChallengesDto,moreEnemyJungleThanOpponent,number,Challenge,High,High,Low,High,Counter-jungle dominance (jungle)
+ChallengesDto,multiKillOneSpell,number,Challenge,Low,Medium,High,Low,AOE champions effectiveness
+ChallengesDto,multiTurretRiftHeraldCount,number,Challenge,Medium,High,Low,High,Herald usage (jungle/top)
+ChallengesDto,multikills,number,Challenge,Medium,Medium,Medium,Medium,Team fight impact (carries)
+ChallengesDto,multikillsAfterAggressiveFlash,number,Challenge,Medium,High,Medium,Medium,Aggressive playmaking
+ChallengesDto,outerTurretExecutesBefore10Minutes,number,Challenge,Medium,High,Low,High,Plate timing (bot/top)
+ChallengesDto,outnumberedKills,number,Challenge,Medium,High,Medium,Low,Outplay potential and champion strength
+ChallengesDto,outnumberedNexusKill,number,Challenge,Low,Low,Low,Low,Rare end game scenario
+ChallengesDto,perfectDragonSoulsTaken,number,Challenge,Medium,Medium,Low,Medium,Dragon control (jungle)
+ChallengesDto,perfectGame,number,Challenge,Low,Low,Low,Low,Extremely rare flawless game
+ChallengesDto,pickKillWithAlly,number,Challenge,Medium,High,Medium,Medium,Pick champions and coordination
+ChallengesDto,poroExplosions,number,Challenge,Low,Low,Low,Low,ARAM specific
+ChallengesDto,quickCleanse,number,Challenge,Medium,High,Low,Low,CC response time
+ChallengesDto,quickFirstTurret,number,Challenge,Medium,High,Low,Medium,First tower timing
+ChallengesDto,quickSoloKills,number,Challenge,High,High,Medium,High,Early solo kill (lane advantage)
+ChallengesDto,riftHeraldTakedowns,number,Challenge,High,High,Low,High,Herald participation (jungle/top)
+ChallengesDto,saveAllyFromDeath,number,Challenge,Medium,High,High,High,Enchanter/peel champions and support
+ChallengesDto,scuttleCrabKills,number,Challenge,High,High,Low,High,Scuttle control (jungle primary)
+ChallengesDto,shortestTimeToAceFromFirstTakedown,number,Challenge,Low,Medium,Low,Low,Team fight speed
+ChallengesDto,skillshotsDodged,number,Challenge,High,High,Medium,Low,Mechanical skill; mobile champions
+ChallengesDto,skillshotsHit,number,Challenge,High,High,High,Low,Skillshot champions accuracy
+ChallengesDto,snowballsHit,number,Challenge,Low,Low,Low,Low,ARAM specific
+ChallengesDto,soloBaronKills,number,Challenge,Low,Low,High,Low,Solo baron champions (Yi, Trundle, etc)
+ChallengesDto,SWARM_* (10 fields),number,Challenge,Low,Low,Low,Low,Game mode specific (not ranked)
+ChallengesDto,soloKills,number,Challenge,High,High,Medium,High,1v1 prowess by champion and role
+ChallengesDto,stealthWardsPlaced,number,Challenge,High,High,Low,High,Vision contribution by role
+ChallengesDto,survivedSingleDigitHpCount,number,Challenge,Low,Medium,Medium,Low,Close calls; champion durability
+ChallengesDto,survivedThreeImmobilizesInFight,number,Challenge,Low,Medium,High,Medium,Tank champions durability
+ChallengesDto,takedownOnFirstTurret,number,Challenge,Medium,High,Low,Medium,First tower participation
+ChallengesDto,takedowns,number,Challenge,High,High,Low,Low,Total K+A metric
+ChallengesDto,takedownsAfterGainingLevelAdvantage,number,Challenge,Medium,High,Medium,Medium,Advantage conversion
+ChallengesDto,takedownsBeforeJungleMinionSpawn,number,Challenge,Low,Low,Low,Low,Level 1 invasion
+ChallengesDto,takedownsFirstXMinutes,number,Challenge,High,High,Low,High,Early game impact by role
+ChallengesDto,takedownsInAlcove,number,Challenge,Low,Low,Low,Low,Location-specific
+ChallengesDto,takedownsInEnemyFountain,number,Challenge,Low,Low,Low,Low,BM indicator
+ChallengesDto,teamBaronKills,number,Challenge,High,High,Low,Medium,Team baron control
+ChallengesDto,teamDamagePercentage,number,Challenge,High,High,Medium,High,Damage share by champion and role
+ChallengesDto,teamElderDragonKills,number,Challenge,Medium,High,Low,Medium,Elder dragon control
+ChallengesDto,teamRiftHeraldKills,number,Challenge,High,High,Low,High,Herald control (jungle/top)
+ChallengesDto,tookLargeDamageSurvived,number,Challenge,Medium,Medium,High,Medium,Tank champions durability
+ChallengesDto,turretPlatesTaken,number,Challenge,High,High,Medium,High,Early gold (bot/top primarily)
+ChallengesDto,turretTakedowns,number,Challenge,High,High,Low,Low,Objective participation
+ChallengesDto,turretsTakenWithRiftHerald,number,Challenge,Medium,High,Low,High,Herald efficiency (jungle/top)
+ChallengesDto,twentyMinionsIn3SecondsCount,number,Challenge,Low,Medium,High,Low,Wave clear champions (Sivir, Anivia, etc)
+ChallengesDto,twoWardsOneSweeperCount,number,Challenge,Low,Medium,Low,Medium,Vision control
+ChallengesDto,unseenRecalls,number,Challenge,Medium,High,Low,Low,Vision awareness and safety
+ChallengesDto,visionScorePerMinute,number,Challenge,High,High,Low,High,Normalized vision by role
+ChallengesDto,wardTakedowns,number,Challenge,High,High,Low,High,Vision denial by role
+ChallengesDto,wardTakedownsBefore20M,number,Challenge,High,High,Low,High,Early vision control
+ChallengesDto,wardsGuarded,number,Challenge,Medium,High,Low,High,Ward protection (supports)
+ChallengesDto,HealFromMapSources,number,Challenge,Low,Low,Low,Low,Honeyfruit usage
+PerksDto.statPerks,defense,number,Build,Medium,High,Low,Medium,Role defensive needs
+PerksDto.statPerks,flex,number,Build,Medium,High,Medium,Medium,Champion/role flex stat
+PerksDto.statPerks,offense,number,Build,Medium,High,Medium,Medium,Champion/role offensive stat
+PerkStyleDto,description,string,Build,Low,Low,Low,Low,Readable description
+PerkStyleDto,selections[].perk,number,Build,High,High,High,Medium,Champion-optimized rune choices
+PerkStyleDto,selections[].var1-3,number,Build,Medium,High,High,Low,Champion-specific rune values
+PerkStyleDto,style,number,Build,High,High,High,Medium,Rune tree by champion archetype
+TeamDto,bans[].championId,number,Draft,High,High,High,Medium,Champion ban priority and meta
+TeamDto,bans[].pickTurn,number,Draft,Low,Medium,Low,High,Ban order strategy by role
+TeamDto,objectives.*,object,Objectives,High,High,Low,Low,Team objective control metrics
+TeamDto,teamId,number,Context,Low,Low,Low,Low,Team identifier
+TeamDto,win,boolean,Outcome,High,High,Low,Low,Team outcome
+ObjectiveDto,first,boolean,Objectives,High,High,Low,Medium,First objective advantage by role
+ObjectiveDto,kills,number,Objectives,High,High,Low,Low,Objective count per team

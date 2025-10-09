@@ -14,6 +14,7 @@ import type {
   FunctionReference,
 } from "convex/server";
 import type * as actions from "../actions.js";
+import type * as migrations from "../migrations.js";
 import type * as mutations from "../mutations.js";
 import type * as queries from "../queries.js";
 import type * as sample from "../sample.js";
@@ -28,6 +29,7 @@ import type * as sample from "../sample.js";
  */
 declare const fullApi: ApiFromModules<{
   actions: typeof actions;
+  migrations: typeof migrations;
   mutations: typeof mutations;
   queries: typeof queries;
   sample: typeof sample;

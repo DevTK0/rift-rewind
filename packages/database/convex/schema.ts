@@ -11,10 +11,16 @@ const schema = defineSchema(
             region: v.string(),
             tier: v.optional(v.string()), // e.g., "DIAMOND", "GOLD"
             division: v.optional(v.string()), // e.g., "I", "II", "III", "IV"
+            allMatchIds: v.optional(v.array(v.string())), // All ranked match IDs for this player
+            status: v.optional(v.union(
+                v.literal("processing"), // matchJobs still ongoing
+                v.literal("ready") // matchJobs completed
+            )),
             lastUpdated: v.number(),
         })
             .index("by_puuid", ["puuid"])
-            .index("by_tier", ["tier"]),
+            .index("by_tier", ["tier"])
+            .index("by_status", ["status"]),
 
         // Store unique matches with raw API data (RANKED_SOLO_5x5 only)
         matches: defineTable({
@@ -29,11 +35,11 @@ const schema = defineSchema(
         workers: defineTable({
             workerId: v.number(),
             lastActiveAt: v.number(),
-            lastJobId: v.id("fetchJobs"),
+            lastJobId: v.id("matchJobs"),
         }).index("by_workerId", ["workerId"]),
 
-        // Track fetch jobs for player match history
-        fetchJobs: defineTable({
+        // Track match processing jobs for player match history
+        matchJobs: defineTable({
             puuid: v.string(),
             region: v.string(),
 
@@ -44,13 +50,6 @@ const schema = defineSchema(
             // Match data fetch phase
             currentMatchIndex: v.number(), // Index of next match to fetch (0-based)
 
-            // Overall status
-            status: v.union(
-                v.literal("discovering"), // Fetching match IDs
-                v.literal("processing"), // Fetching match data
-                v.literal("completed") // All done
-            ),
-
             // Concurrent processing
             claimedBy: v.optional(v.number()), // Worker ID that claimed this job
             claimedAt: v.optional(v.number()), // When job was claimed
@@ -59,7 +58,29 @@ const schema = defineSchema(
             updatedAt: v.number(),
         })
             .index("by_puuid", ["puuid"])
-            .index("by_status", ["status"]),
+            .index("by_discoveryComplete", ["discoveryComplete"]),
+
+        // Temporary storage for in-progress stat aggregation jobs
+        playerStatJobs: defineTable({
+            puuid: v.string(),
+            totalMatchesExpected: v.number(),
+            processedMatchCount: v.number(),
+            processedMatchIds: v.array(v.string()),
+            currentOverall: v.any(),
+            currentByChampion: v.any(),
+            currentByRole: v.any(),
+            createdAt: v.number(),
+            lastUpdated: v.number(),
+        }).index("by_puuid", ["puuid"]),
+
+        // Aggregated player statistics (final, completed)
+        playerStats: defineTable({
+            puuid: v.string(),
+            lastUpdated: v.number(),
+            overall: v.any(),
+            byChampion: v.any(), // { [championId: number]: AggregatedStats }
+            byRole: v.any(), // { [role: string]: AggregatedStats }
+        }).index("by_puuid", ["puuid"]),
     },
     {
         strictTableNameTypes: false,

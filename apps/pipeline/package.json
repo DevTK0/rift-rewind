@@ -9,6 +9,7 @@
     "check-job": "vite-node src/check-job.ts",
     "discover": "vite-node src/discover-players.ts",
     "backfill-ids": "vite-node src/backfill-player-ids.ts",
+    "aggregate": "vite-node src/aggregate-player.ts",
     "lint": "echo lint",
     "typecheck": "tsc --noEmit"
   },

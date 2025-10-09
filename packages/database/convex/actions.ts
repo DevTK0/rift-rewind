@@ -8,7 +8,7 @@ const MAX_REQUESTS_PER_RUN = 80; // Buffer under 100/2min limit
 export const processJobs = action({
     args: { workerId: v.number() },
     handler: async (ctx, args): Promise<void> => {
-        const job = await ctx.runQuery(internal.queries.getNextFetchJob);
+        const job = await ctx.runQuery(internal.queries.getNextMatchJob);
         if (!job) return;
 
         if (!job.discoveryComplete) {
@@ -16,7 +16,7 @@ export const processJobs = action({
             await ctx.runAction(api.actions.fetchPlayerMatchIds, { workerId: args.workerId });
         } else {
             // Run processing phase
-            await ctx.runAction(internal.actions.processFetchJobs, { workerId: args.workerId });
+            await ctx.runAction(internal.actions.processMatchJobs, { workerId: args.workerId });
         }
     },
 });
@@ -43,7 +43,7 @@ function getRegionalBaseUrl(region: string): string {
 export const fetchPlayerMatchIds = action({
     args: { workerId: v.number() },
     handler: async (ctx, args): Promise<void> => {
-        const job = await ctx.runQuery(internal.queries.getNextFetchJob);
+        const job = await ctx.runQuery(internal.queries.getNextMatchJob);
         if (!job || job.discoveryComplete) return;
 
         // Claim the job atomically
@@ -87,6 +87,13 @@ export const fetchPlayerMatchIds = action({
                     matchIds: allMatchIds,
                     discoveryComplete: true,
                 });
+
+                // Save allMatchIds to players table
+                await ctx.runMutation(api.mutations.upsertPlayer, {
+                    puuid: job.puuid,
+                    allMatchIds: allMatchIds,
+                });
+
                 await ctx.scheduler.runAfter(
                     0,
                     api.actions.processJobs,
@@ -112,10 +119,10 @@ export const fetchPlayerMatchIds = action({
     },
 });
 
-export const processFetchJobs = internalAction({
+export const processMatchJobs = internalAction({
     args: { workerId: v.number() },
     handler: async (ctx, args): Promise<void> => {
-        const job = await ctx.runQuery(internal.queries.getNextFetchJob);
+        const job = await ctx.runQuery(internal.queries.getNextMatchJob);
         if (!job?.discoveryComplete) return;
 
         // Claim the job atomically
@@ -177,16 +184,30 @@ export const processFetchJobs = internalAction({
             currentIndex++;
         }
 
-        const finalStatus =
-            currentIndex >= job.allMatchIds.length ? "completed" : "processing";
+        const isCompleted = currentIndex >= job.allMatchIds.length;
 
-        await ctx.runMutation(internal.mutations.updateJobProgress, {
-            jobId: job._id,
-            currentMatchIndex: currentIndex,
-            status: finalStatus,
-        });
+        if (isCompleted) {
+            // Delete the job when processing is complete
+            await ctx.runMutation(internal.mutations.deleteMatchJob, {
+                jobId: job._id,
+                puuid: job.puuid,
+            });
 
-        const nextJob = await ctx.runQuery(internal.queries.getNextFetchJob);
+            // Schedule player stats aggregation
+            await ctx.scheduler.runAfter(
+                0,
+                api.actions.aggregatePlayerStats,
+                { puuid: job.puuid }
+            );
+        } else {
+            // Update progress if still processing
+            await ctx.runMutation(internal.mutations.updateJobProgress, {
+                jobId: job._id,
+                currentMatchIndex: currentIndex,
+            });
+        }
+
+        const nextJob = await ctx.runQuery(internal.queries.getNextMatchJob);
         if (nextJob) {
             await ctx.scheduler.runAfter(
                 120000,
@@ -256,7 +277,7 @@ export const discoverPlayers = action({
 
         for (const player of selectedPlayers) {
             // Check if job exists
-            const existingJob = await ctx.runQuery(api.queries.getFetchJobByPuuid, {
+            const existingJob = await ctx.runQuery(api.queries.getMatchJobByPuuid, {
                 puuid: player.puuid,
             });
 
@@ -287,7 +308,7 @@ export const discoverPlayers = action({
             });
 
             // Create fetch job
-            await ctx.runMutation(api.mutations.createOrGetFetchJob, {
+            await ctx.runMutation(api.mutations.createOrGetMatchJob, {
                 puuid: player.puuid,
                 region: args.region,
             });
@@ -309,3 +330,51 @@ function getPlatformUrl(region: string): string {
 
     return platformMap[region.toLowerCase()] ?? platformMap.americas;
 }
+
+export const aggregatePlayerStats = action({
+    args: { puuid: v.string() },
+    handler: async (ctx, args): Promise<void> => {
+        console.log(`Starting aggregation for player ${args.puuid}`);
+
+        // Check if playerStats already exists
+        const existingStats = await ctx.runQuery(
+            internal.queries.getPlayerStatsByPuuid,
+            { puuid: args.puuid }
+        );
+
+        if (existingStats) {
+            console.log(`Player stats already exist - skipping aggregation`);
+            return;
+        }
+
+        let completed = false;
+        let iterations = 0;
+        const MAX_ITERATIONS = 60; // 60 * 50 = 3000 matches
+
+        while (!completed && iterations < MAX_ITERATIONS) {
+            const result = await ctx.runMutation(
+                internal.mutations.processPlayerMatchBatch,
+                { puuid: args.puuid }
+            );
+
+            console.log(
+                `Processed ${result.matchesProcessedInBatch} matches (${result.totalMatchesProcessed} total)`
+            );
+
+            completed = result.completed;
+            iterations++;
+        }
+
+        if (!completed) {
+            console.log(`Stopped after ${MAX_ITERATIONS} iterations - not all matches processed yet`);
+            return;
+        }
+
+        const finalResult = await ctx.runMutation(
+            internal.mutations.finalizePlayerStats,
+            { puuid: args.puuid }
+        );
+
+        console.log(`Aggregation complete: ${finalResult.gamesProcessed} games processed`);
+    },
+});

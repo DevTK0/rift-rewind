@@ -17,7 +17,7 @@ async function main() {
         const testPuuid = "1FaYg8ojb-ZqX1DYM7hTrMBTNjefvWnxlhIuFaLfY4-OEuRH3jUlQ3yBp_qBByIgAUEgCm_p0qUmAw";
 
         // Query for the job
-        const jobs = await client.query(api.queries.getFetchJobByPuuid, {
+        const jobs = await client.query(api.queries.getMatchJobByPuuid, {
             puuid: testPuuid,
         });
 

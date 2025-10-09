@@ -1,7 +1,7 @@
 import { internalQuery, query } from "./_generated/server";
 import { v } from "convex/values";
 
-export const getNextFetchJob = internalQuery({
+export const getNextMatchJob = internalQuery({
     args: {},
     handler: async (ctx) => {
         const CLAIM_TIMEOUT = 5 * 60 * 1000; // 5 minutes
@@ -9,8 +9,8 @@ export const getNextFetchJob = internalQuery({
 
         // Try discovering jobs first (unclaimed or expired)
         const discovering = await ctx.db
-            .query("fetchJobs")
-            .withIndex("by_status", (q) => q.eq("status", "discovering"))
+            .query("matchJobs")
+            .withIndex("by_discoveryComplete", (q) => q.eq("discoveryComplete", false))
             .filter((q) =>
                 q.or(
                     q.eq(q.field("claimedBy"), undefined),
@@ -21,10 +21,10 @@ export const getNextFetchJob = internalQuery({
 
         if (discovering) return discovering;
 
-        // Then processing jobs (unclaimed or expired)
+        // Then processing jobs (discoveryComplete but not finished)
         const processing = await ctx.db
-            .query("fetchJobs")
-            .withIndex("by_status", (q) => q.eq("status", "processing"))
+            .query("matchJobs")
+            .withIndex("by_discoveryComplete", (q) => q.eq("discoveryComplete", true))
             .filter((q) =>
                 q.or(
                     q.eq(q.field("claimedBy"), undefined),
@@ -51,13 +51,28 @@ export const getMatchById = internalQuery({
     },
 });
 
-export const getFetchJobByPuuid = query({
+export const getMatchesByPuuid = internalQuery({
+    args: {
+        puuid: v.string(),
+    },
+    handler: async (ctx, args) => {
+        // Get all matches and filter by puuid in the rawData
+        const allMatches = await ctx.db.query("matches").collect();
+
+        return allMatches.filter((match) => {
+            const rawData = match.rawData as any;
+            return rawData?.info?.participants?.some((p: any) => p.puuid === args.puuid);
+        });
+    },
+});
+
+export const getMatchJobByPuuid = query({
     args: {
         puuid: v.string(),
     },
     handler: async (ctx, args) => {
         const job = await ctx.db
-            .query("fetchJobs")
+            .query("matchJobs")
             .withIndex("by_puuid", (q) => q.eq("puuid", args.puuid))
             .first();
 
@@ -79,5 +94,31 @@ export const getPlayersWithoutRiotId = query({
             .collect();
 
         return players;
+    },
+});
+
+export const getPlayersReadyForAggregation = query({
+    args: {},
+    handler: async (ctx) => {
+        const players = await ctx.db
+            .query("players")
+            .withIndex("by_status", (q) => q.eq("status", "ready"))
+            .collect();
+
+        return players;
+    },
+});
+
+export const getPlayerStatsByPuuid = internalQuery({
+    args: {
+        puuid: v.string(),
+    },
+    handler: async (ctx, args) => {
+        const stats = await ctx.db
+            .query("playerStats")
+            .withIndex("by_puuid", (q) => q.eq("puuid", args.puuid))
+            .first();
+
+        return stats ?? null;
     },
 });
