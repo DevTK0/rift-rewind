@@ -1,10 +1,11 @@
-"use client"
+"use client";
 
-import * as React from "react"
-import { useStore } from "@tanstack/react-store"
-import { Check, ChevronsUpDown } from "lucide-react"
-import { Button } from "@workspace/ui/components/button"
-import { Avatar, AvatarFallback } from "@workspace/ui/components/avatar"
+import * as React from "react";
+import { useStore } from "@tanstack/react-store";
+import { Check, ChevronsUpDown, Globe } from "lucide-react";
+import { useQuery } from "convex/react";
+import { api } from "@workspace/database/convex/_generated/api";
+import { Button } from "@workspace/ui/components/button";
 import {
     Command,
     CommandEmpty,
@@ -12,67 +13,123 @@ import {
     CommandInput,
     CommandItem,
     CommandList,
-} from "@workspace/ui/components/command"
+} from "@workspace/ui/components/command";
 import {
     Popover,
     PopoverContent,
     PopoverTrigger,
-} from "@workspace/ui/components/popover"
-import { cn } from "@workspace/ui/lib/utils"
-import { playerStore, setPlayerA, setPlayerB, setChampion } from "@/lib/store"
+} from "@workspace/ui/components/popover";
+import { cn } from "@workspace/ui/lib/utils";
+import { playerStore, setPlayerA, setPlayerB } from "@/lib/store";
 
-const LOL_PLAYERS = [
-    { value: "faker", label: "Faker" },
-    { value: "chovy", label: "Chovy" },
-    { value: "showmaker", label: "Showmaker" },
-    { value: "deft", label: "Deft" },
-    { value: "keria", label: "Keria" },
-    { value: "zeus", label: "Zeus" },
-    { value: "gumayusi", label: "Gumayusi" },
-    { value: "ruler", label: "Ruler" },
-]
+const REGIONS = [
+    { value: "americas", label: "Americas" },
+    { value: "europe", label: "Europe" },
+    { value: "asia", label: "Asia" },
+] as const;
 
 export function PlayerSelector() {
-    const playerA = useStore(playerStore, (state) => state.playerA)
-    const playerB = useStore(playerStore, (state) => state.playerB)
-    const [openA, setOpenA] = React.useState(false)
-    const [openB, setOpenB] = React.useState(false)
+    const playerA = useStore(playerStore, (state) => state.playerA);
+    const playerB = useStore(playerStore, (state) => state.playerB);
+    const [openA, setOpenA] = React.useState(false);
+    const [openB, setOpenB] = React.useState(false);
+    const [openRegionA, setOpenRegionA] = React.useState(false);
+    const [openRegionB, setOpenRegionB] = React.useState(false);
+    const [searchA, setSearchA] = React.useState("");
+    const [searchB, setSearchB] = React.useState("");
+    const [regionA, setRegionA] = React.useState<string>("americas");
+    const [regionB, setRegionB] = React.useState<string>("americas");
+
+    const searchResultsA = useQuery(api.queries.searchPlayers, {
+        searchTerm: searchA,
+    });
+    const searchResultsB = useQuery(api.queries.searchPlayers, {
+        searchTerm: searchB,
+    });
 
     return (
-        <div className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-8 py-6 border-b border-white/20 bg-black overflow-visible">
+        <div className="fixed top-[44px] left-0 right-0 z-50 flex items-center justify-between px-8 py-6  overflow-visible  bg-linear-170 from-rose-600  from-48% via-black  via-50% to-52% to-blue-700">
             {/* Player A Selector */}
-            <Popover open={openA} onOpenChange={setOpenA}>
-                <PopoverTrigger asChild>
-                    <Button
-                        variant="outline"
-                        role="combobox"
-                        aria-expanded={openA}
-                        className="w-[200px] justify-between border-2 border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white hover:border-white/60"
-                    >
-                        {playerA}
-                        <ChevronsUpDown className="opacity-50" />
-                    </Button>
-                </PopoverTrigger>
+            <div className="flex items-center gap-2">
+                <Popover open={openRegionA} onOpenChange={setOpenRegionA}>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-8 w-8 border-2 border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white hover:border-white/60"
+                        >
+                            <Globe className="h-3.5 w-3.5" />
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[150px] p-0">
+                        <Command>
+                            <CommandList>
+                                <CommandGroup>
+                                    {REGIONS.map((region) => (
+                                        <CommandItem
+                                            key={region.value}
+                                            value={region.value}
+                                            onSelect={() => {
+                                                setRegionA(region.value);
+                                                setOpenRegionA(false);
+                                            }}
+                                        >
+                                            {region.label}
+                                            <Check
+                                                className={cn(
+                                                    "ml-auto",
+                                                    regionA === region.value ? "opacity-100" : "opacity-0"
+                                                )}
+                                            />
+                                        </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                            </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </Popover>
+                <Popover open={openA} onOpenChange={setOpenA}>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            role="input"
+                            aria-expanded={openA}
+                            className="w-[200px] justify-between border-2 border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white hover:border-white/60"
+                        >
+                            {playerA
+                                ? `${playerA.riotIdGameName}#${playerA.riotIdTagline}`
+                                : "Select player..."}
+                            <ChevronsUpDown className="opacity-50" />
+                        </Button>
+                    </PopoverTrigger>
                 <PopoverContent className="w-[200px] p-0">
-                    <Command>
-                        <CommandInput placeholder="Search player..." className="h-9" />
+                    <Command shouldFilter={false}>
+                        <CommandInput
+                            placeholder="Search player..."
+                            className="h-9"
+                            value={searchA}
+                            onValueChange={setSearchA}
+                        />
                         <CommandList>
                             <CommandEmpty>No player found.</CommandEmpty>
                             <CommandGroup>
-                                {LOL_PLAYERS.map((player) => (
+                                {searchResultsA?.map((player) => (
                                     <CommandItem
-                                        key={player.value}
-                                        value={player.value}
+                                        key={player._id}
+                                        value={player.puuid}
                                         onSelect={() => {
-                                            setPlayerA(player.label)
-                                            setOpenA(false)
+                                            setPlayerA(player);
+                                            setOpenA(false);
                                         }}
                                     >
-                                        {player.label}
+                                        {player.riotIdGameName}#
+                                        {player.riotIdTagline}
                                         <Check
                                             className={cn(
                                                 "ml-auto",
-                                                playerA === player.label ? "opacity-100" : "opacity-0"
+                                                playerA?.puuid === player.puuid
+                                                    ? "opacity-100"
+                                                    : "opacity-0"
                                             )}
                                         />
                                     </CommandItem>
@@ -82,43 +139,55 @@ export function PlayerSelector() {
                     </Command>
                 </PopoverContent>
             </Popover>
+            </div>
 
             {/* Spacer for center alignment */}
             <div className="w-[200px]" />
 
             {/* Player B Selector */}
-            <Popover open={openB} onOpenChange={setOpenB}>
-                <PopoverTrigger asChild>
-                    <Button
-                        variant="outline"
-                        role="combobox"
-                        aria-expanded={openB}
-                        className="w-[200px] justify-between border-2 border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white hover:border-white/60"
-                    >
-                        {playerB}
-                        <ChevronsUpDown className="opacity-50" />
-                    </Button>
-                </PopoverTrigger>
+            <div className="flex items-center gap-2">
+                <Popover open={openB} onOpenChange={setOpenB}>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            role="combobox"
+                            aria-expanded={openB}
+                            className="w-[200px] justify-between border-2 border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white hover:border-white/60"
+                        >
+                            {playerB
+                                ? `${playerB.riotIdGameName}#${playerB.riotIdTagline}`
+                                : "Select player..."}
+                            <ChevronsUpDown className="opacity-50" />
+                        </Button>
+                    </PopoverTrigger>
                 <PopoverContent className="w-[200px] p-0">
-                    <Command>
-                        <CommandInput placeholder="Search player..." className="h-9" />
+                    <Command shouldFilter={false}>
+                        <CommandInput
+                            placeholder="Search player..."
+                            className="h-9"
+                            value={searchB}
+                            onValueChange={setSearchB}
+                        />
                         <CommandList>
                             <CommandEmpty>No player found.</CommandEmpty>
                             <CommandGroup>
-                                {LOL_PLAYERS.map((player) => (
+                                {searchResultsB?.map((player) => (
                                     <CommandItem
-                                        key={player.value}
-                                        value={player.value}
+                                        key={player._id}
+                                        value={player.puuid}
                                         onSelect={() => {
-                                            setPlayerB(player.label)
-                                            setOpenB(false)
+                                            setPlayerB(player);
+                                            setOpenB(false);
                                         }}
                                     >
-                                        {player.label}
+                                        {player.riotIdGameName}#
+                                        {player.riotIdTagline}
                                         <Check
                                             className={cn(
                                                 "ml-auto",
-                                                playerB === player.label ? "opacity-100" : "opacity-0"
+                                                playerB?.puuid === player.puuid
+                                                    ? "opacity-100"
+                                                    : "opacity-0"
                                             )}
                                         />
                                     </CommandItem>
@@ -128,6 +197,44 @@ export function PlayerSelector() {
                     </Command>
                 </PopoverContent>
             </Popover>
+                <Popover open={openRegionB} onOpenChange={setOpenRegionB}>
+                    <PopoverTrigger asChild>
+                        <Button
+                            variant="outline"
+                            size="icon"
+                            className="h-8 w-8 border-2 border-white/40 bg-transparent text-white hover:bg-white/10 hover:text-white hover:border-white/60"
+                        >
+                            <Globe className="h-3.5 w-3.5" />
+                        </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[150px] p-0">
+                        <Command>
+                            <CommandList>
+                                <CommandGroup>
+                                    {REGIONS.map((region) => (
+                                        <CommandItem
+                                            key={region.value}
+                                            value={region.value}
+                                            onSelect={() => {
+                                                setRegionB(region.value);
+                                                setOpenRegionB(false);
+                                            }}
+                                        >
+                                            {region.label}
+                                            <Check
+                                                className={cn(
+                                                    "ml-auto",
+                                                    regionB === region.value ? "opacity-100" : "opacity-0"
+                                                )}
+                                            />
+                                        </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                            </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </Popover>
+            </div>
         </div>
-    )
+    );
 }

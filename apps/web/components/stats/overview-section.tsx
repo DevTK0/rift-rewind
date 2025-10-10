@@ -1,5 +1,8 @@
 "use client";
 
+import { useQuery } from "convex/react";
+import { api } from "@workspace/database/convex/_generated/api";
+import { Doc } from "@workspace/database/convex/_generated/dataModel";
 import {
     Bar,
     BarChart,
@@ -11,8 +14,6 @@ import {
 import {
     Card,
     CardContent,
-    CardHeader,
-    CardTitle,
 } from "@workspace/ui/components/card";
 import {
     ChartConfig,
@@ -22,7 +23,8 @@ import {
 } from "@workspace/ui/components/chart";
 
 interface OverviewSectionProps {
-    playerB: string;
+    playerA: Doc<"players"> | null;
+    playerB: Doc<"players"> | null;
 }
 
 const chartData = [
@@ -61,13 +63,69 @@ const chartDataPlayerB = [
 
 const categories = ["Farming", "Offense", "Defense", "Utility", "Teamplay"];
 
-export function OverviewSection({ playerB }: OverviewSectionProps) {
+export function OverviewSection({ playerA, playerB }: OverviewSectionProps) {
+    const statsA = useQuery(
+        api.queries.getPlayerStatsByPuuid,
+        playerA ? { puuid: playerA.puuid } : "skip"
+    );
+    const statsB = useQuery(
+        api.queries.getPlayerStatsByPuuid,
+        playerB ? { puuid: playerB.puuid } : "skip"
+    );
+
+    if (!playerA || !playerB || !statsA || !statsB) {
+        return (
+            <section className="min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
+                <div className="w-full max-w-6xl">
+                    <div className="flex items-center justify-center gap-4 mb-12">
+                        <span className="text-xl text-white">ℹ️</span>
+                        <h2 className="text-3xl font-bold text-white">
+                            Select two players to compare
+                        </h2>
+                    </div>
+                </div>
+            </section>
+        );
+    }
+
+    // Calculate scores (placeholder - we'll need to define proper scoring logic)
+    const chartDataPlayerA = [
+        { category: "Farming", score: 78 },
+        { category: "Offense", score: 82 },
+        { category: "Defense", score: 75 },
+        { category: "Utility", score: 68 },
+        { category: "Teamplay", score: 71 },
+    ];
+
+    const chartDataPlayerB = [
+        { category: "Farming", score: 85 },
+        { category: "Offense", score: 72 },
+        { category: "Defense", score: 68 },
+        { category: "Utility", score: 91 },
+        { category: "Teamplay", score: 78 },
+    ];
+
     return (
         <section className="min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
             <div className="w-full max-w-6xl">
-                <div className="flex items-center justify-center gap-4 mb-12">
-                    <span className="text-xl text-white">🏆</span>
-                    <h2 className="text-3xl font-bold text-white">{playerB}</h2>
+                <div className="relative flex items-center justify-center gap-4 mb-12 py-6 px-8 overflow-hidden rounded-lg">
+                    {/* Red to Blue diagonal gradient background */}
+                    <div className="absolute inset-0 bg-gradient-to-r from-red-900 via-red-700 to-orange-600"
+                        style={{
+                            clipPath: "polygon(0 0, 60% 0, 40% 100%, 0 100%)",
+                        }}
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-l from-blue-900 via-blue-700 to-blue-600"
+                        style={{
+                            clipPath: "polygon(60% 0, 100% 0, 100% 100%, 40% 100%)",
+                        }}
+                    />
+
+                    {/* Content */}
+                    <span className="text-xl text-white relative z-10">🏆</span>
+                    <h2 className="text-3xl font-bold text-white relative z-10">
+                        {playerA.riotIdGameName} vs {playerB.riotIdGameName}
+                    </h2>
                 </div>
 
                 <Card>

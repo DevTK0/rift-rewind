@@ -6,10 +6,7 @@ import { LoadingScreen } from "@/components/loading-screen"
 import { playerStore } from "@/lib/store"
 import { OverviewSection } from "@/components/stats/overview-section"
 import { FarmingSection } from "@/components/stats/farming-section"
-import { OffenseSection } from "@/components/stats/offense-section"
-import { DefenseSection } from "@/components/stats/defense-section"
-import { UtilitySection } from "@/components/stats/utility-section"
-import { TeamplaySection } from "@/components/stats/teamplay-section"
+import { StatsSync } from "@/components/stats-sync"
 
 export default function Page() {
   const [isLoading, setIsLoading] = useState(true)
@@ -26,21 +23,18 @@ export default function Page() {
 
   return (
     <>
+      <StatsSync />
       {isLoading && (
         <LoadingScreen
           key={loadingKey}
           onComplete={() => setIsLoading(false)}
-          playerA={playerA}
-          playerB={playerB}
+          playerA={playerA?.riotIdGameName ?? null}
+          playerB={playerB?.riotIdGameName ?? null}
         />
       )}
       <div className="bg-black">
-        <OverviewSection playerB={playerB} />
+        <OverviewSection playerA={playerA} playerB={playerB} />
         <FarmingSection />
-        <OffenseSection />
-        <DefenseSection />
-        <UtilitySection />
-        <TeamplaySection />
       </div>
     </>
   )

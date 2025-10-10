@@ -1,28 +1,215 @@
-import { StatsTable } from "./stats-table"
+"use client";
+
+import { useEffect, useState } from "react";
+import { useStore } from "@tanstack/react-store";
+import { statsStore } from "@/lib/stats-store";
+import { motion, AnimatePresence } from "framer-motion";
+import { AnimateNumber } from "motion-plus/react";
+import { cn } from "@workspace/ui/lib/utils";
+import {
+    Card,
+    CardContent,
+    CardHeader,
+    CardTitle,
+} from "@workspace/ui/components/card";
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from "@workspace/ui/components/table";
+import { Sprite } from "@/components/sprite";
+
+interface StatRow {
+    label: string;
+    statKey: string;
+}
+
+// Granular component that only subscribes to a single stat value
+const StatCell = ({ statKey, player }: { statKey: string; player: "A" | "B" }) => {
+    const value = useStore(statsStore, (state) => state[`${statKey}_player${player}`] as number ?? 0);
+    const otherPlayer = player === "A" ? "B" : "A";
+    const otherValue = useStore(statsStore, (state) => state[`${statKey}_player${otherPlayer}`] as number ?? 0);
+    const isBold = value > otherValue;
+
+    return (
+        <TableCell className={`w-24 text-center ${isBold ? "font-bold" : ""}`}>
+            <AnimateNumber format={{ notation: "compact" }}>{value}</AnimateNumber>
+        </TableCell>
+    );
+};
+
+// Separate component for scroll handling - doesn't affect stats rendering
+const ScrollHandler = () => {
+    const scrollToSection = useStore(statsStore, (state) => state.scrollToSection);
+    const lastUpdated = useStore(statsStore, (state) => state.lastUpdated);
+
+    useEffect(() => {
+        if (scrollToSection) {
+            const element = document.getElementById(scrollToSection);
+            if (element) {
+                element.scrollIntoView({ behavior: "smooth", block: "center" });
+            }
+        }
+    }, [scrollToSection, lastUpdated]);
+
+    return null;
+};
+
+// Individual row component that subscribes to highlights for just this row
+const StatRow = ({ stat, section }: { stat: StatRow; section: string }) => {
+    const highlightedRows = useStore(statsStore, (state) => state.highlightedRows);
+
+    const isHighlighted = highlightedRows.some(
+        (row) => row.section === section && row.rowLabel === stat.label
+    );
+
+    const spriteIndex = highlightedRows.findIndex(
+        (row) => row.section === section && row.rowLabel === stat.label
+    );
+    const spriteDelay = spriteIndex >= 0 ? spriteIndex * 300 : 0;
+
+    const [isVisible, setIsVisible] = useState(false);
+
+    useEffect(() => {
+        if (isHighlighted) {
+            const timer = setTimeout(() => {
+                setIsVisible(true);
+            }, spriteDelay);
+            return () => clearTimeout(timer);
+        } else {
+            setIsVisible(false);
+        }
+    }, [isHighlighted, spriteDelay]);
+
+    return (
+        <TableRow key={stat.label} asChild>
+            <motion.tr
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.15 }}
+                data-slot="table-row"
+                className={cn(
+                    "hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors",
+                    isHighlighted && isVisible
+                        ? "bg-primary/10 transition-all duration-300"
+                        : ""
+                )}
+            >
+                <TableCell className="w-12">
+                    {isHighlighted && (
+                        <Sprite
+                            size={24}
+                            delay={spriteDelay}
+                        />
+                    )}
+                </TableCell>
+                <TableCell className="font-medium">
+                    {stat.label}
+                </TableCell>
+                <StatCell statKey={stat.statKey} player="A" />
+                <StatCell statKey={stat.statKey} player="B" />
+            </motion.tr>
+        </TableRow>
+    );
+};
 
 export function FarmingSection() {
-  return (
-    <section className="min-h-screen flex flex-col p-8 pt-32">
-      <h2 className="text-5xl font-bold text-white mb-8">Farming</h2>
-      <StatsTable
-        stats={[
-          { label: "CS per minute (overall)", playerA: 123, playerB: 123 },
-          { label: "CS per minute (laning)", playerA: 123, playerB: 123, highlight: "B" },
-          { label: "CS per minute (mid)", playerA: 123, playerB: 123 },
-          { label: "CS per minute (late)", playerA: 123, playerB: 123, highlight: "A" },
-          { label: "Gold per minute (overall)", playerA: 123, playerB: 123 },
-          { label: "Gold per minute (laning)", playerA: 123, playerB: 123 },
-          { label: "Gold per minute (mid)", playerA: 123, playerB: 123, highlight: "B" },
-          { label: "Gold per minute (late)", playerA: 123, playerB: 123, highlight: "A" },
-        ]}
-      />
-      <StatsTable
-        stats={[
-          { label: "Towers destroyed", playerA: 2, playerB: 2 },
-          { label: "Avg. Kills", playerA: 5, playerB: 5, highlight: "B" },
-          { label: "Avg. time spent dead (s)", playerA: 60, playerB: 60 },
-        ]}
-      />
-    </section>
-  )
+    const StatsCard = ({
+        title,
+        stats,
+        section,
+    }: {
+        title: string;
+        stats: StatRow[];
+        section: string;
+    }) => {
+
+        return (
+            <Card id={section}>
+                <CardHeader>
+                    <CardTitle className="text-xl font-semibold">
+                        {title}
+                    </CardTitle>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead className="w-12"></TableHead>
+                                <TableHead></TableHead>
+                                <TableHead className="w-24 text-center text-red-500">
+                                    Red
+                                </TableHead>
+                                <TableHead className="w-24 text-center text-blue-500">
+                                    Blue
+                                </TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            <AnimatePresence>
+                                {stats.map((stat) => (
+                                    <StatRow key={stat.label} stat={stat} section={section} />
+                                ))}
+                            </AnimatePresence>
+                        </TableBody>
+                    </Table>
+                </CardContent>
+            </Card>
+        );
+    };
+
+    const farmingStats: StatRow[] = [
+        { label: "Total Minions Killed", statKey: "totalMinionsKilled" },
+        { label: "Neutral Minions Killed", statKey: "neutralMinionsKilled" },
+        { label: "Lane Minions First 10 Minutes", statKey: "c_laneMinionsFirst10Minutes" },
+        { label: "Max CS Advantage On Lane Opponent", statKey: "c_maxCsAdvantageOnLaneOpponent" },
+        { label: "Twenty Minions In 3 Seconds Count", statKey: "c_twentyMinionsIn3SecondsCount" },
+    ];
+
+    const jungleStats: StatRow[] = [
+        { label: "Total Enemy Jungle Minions Killed", statKey: "totalEnemyJungleMinionsKilled" },
+        { label: "Total Ally Jungle Minions Killed", statKey: "totalAllyJungleMinionsKilled" },
+        { label: "Allied Jungle Monster Kills", statKey: "c_alliedJungleMonsterKills" },
+        { label: "Enemy Jungle Monster Kills", statKey: "c_enemyJungleMonsterKills" },
+    ];
+
+    const goldStats: StatRow[] = [
+        { label: "Gold Earned", statKey: "goldEarned" },
+        { label: "Gold Spent", statKey: "goldSpent" },
+        { label: "Gold Per Minute", statKey: "c_goldPerMinute" },
+        { label: "Bounty Gold", statKey: "c_bountyGold" },
+        { label: "Bounty Level", statKey: "bountyLevel" },
+    ];
+
+    const itemStats: StatRow[] = [
+        { label: "Items Purchased", statKey: "itemsPurchased" },
+        { label: "Consumables Purchased", statKey: "consumablesPurchased" },
+    ];
+
+    return (
+        <>
+            <ScrollHandler />
+            <section className="min-h-screen flex flex-col p-8 pt-32">
+                <h2 className="text-5xl font-bold text-white mb-8">Economy</h2>
+                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <StatsCard
+                        title="Farming"
+                        stats={farmingStats}
+                        section="farming"
+                    />
+                    <StatsCard
+                        title="Jungle"
+                        stats={jungleStats}
+                        section="jungle"
+                    />
+                    <StatsCard title="Gold" stats={goldStats} section="gold" />
+                    <StatsCard title="Items" stats={itemStats} section="items" />
+                </div>
+            </section>
+        </>
+    );
 }

@@ -2,6 +2,63 @@ import { internalMutation, mutation } from "./_generated/server";
 import { v } from "convex/values";
 import type { MatchDto, ParticipantDto } from "@workspace/riot-api-types";
 
+export const updateUserState = mutation({
+    args: {
+        highlightedRows: v.array(v.object({
+            section: v.string(),
+            rowLabel: v.string(),
+        })),
+        scrollToSection: v.optional(v.string()),
+    },
+    handler: async (ctx, args) => {
+        // Get the first (and only) user state row
+        const existing = await ctx.db.query("userState").first();
+
+        if (existing) {
+            // Update existing row
+            await ctx.db.patch(existing._id, {
+                highlightedRows: args.highlightedRows,
+                scrollToSection: args.scrollToSection,
+                lastUpdated: Date.now(),
+            });
+            return existing._id;
+        } else {
+            // Create new row
+            return await ctx.db.insert("userState", {
+                highlightedRows: args.highlightedRows,
+                scrollToSection: args.scrollToSection,
+                lastUpdated: Date.now(),
+            });
+        }
+    },
+});
+
+export const placeTurret = mutation({
+    args: {
+        placed: v.boolean(),
+    },
+    handler: async (ctx, args) => {
+        // Get the first (and only) user state row
+        const existing = await ctx.db.query("userState").first();
+
+        if (existing) {
+            // Update existing row
+            await ctx.db.patch(existing._id, {
+                placedTurret: args.placed,
+                lastUpdated: Date.now(),
+            });
+            return existing._id;
+        } else {
+            // Create new row
+            return await ctx.db.insert("userState", {
+                highlightedRows: [],
+                placedTurret: args.placed,
+                lastUpdated: Date.now(),
+            });
+        }
+    },
+});
+
 export const upsertMatch = internalMutation({
     args: {
         matchId: v.string(),

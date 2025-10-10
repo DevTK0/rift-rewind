@@ -20,7 +20,11 @@ const schema = defineSchema(
         })
             .index("by_puuid", ["puuid"])
             .index("by_tier", ["tier"])
-            .index("by_status", ["status"]),
+            .index("by_status", ["status"])
+            .searchIndex("search_players", {
+                searchField: "riotIdGameName",
+                filterFields: ["region"],
+            }),
 
         // Store unique matches with raw API data (RANKED_SOLO_5x5 only)
         matches: defineTable({
@@ -81,6 +85,17 @@ const schema = defineSchema(
             byChampion: v.any(), // { [championId: number]: AggregatedStats }
             byRole: v.any(), // { [role: string]: AggregatedStats }
         }).index("by_puuid", ["puuid"]),
+
+        // Track user UI state (single row for now, no user ID)
+        userState: defineTable({
+            highlightedRows: v.array(v.object({
+                section: v.string(), // "farming", "jungle", "gold", "items"
+                rowLabel: v.string(), // The stat label to highlight
+            })),
+            scrollToSection: v.optional(v.string()), // Section to scroll to
+            placedTurret: v.optional(v.boolean()), // Whether turret is placed (when coaching assistant is open)
+            lastUpdated: v.number(),
+        }),
     },
     {
         strictTableNameTypes: false,

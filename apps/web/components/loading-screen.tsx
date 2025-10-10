@@ -6,8 +6,8 @@ import { Progress } from "@workspace/ui/components/progress";
 
 interface LoadingScreenProps {
     onComplete: () => void
-    playerA: string
-    playerB: string
+    playerA: string | null
+    playerB: string | null
 }
 
 export function LoadingScreen({ onComplete, playerA, playerB }: LoadingScreenProps) {
@@ -66,11 +66,11 @@ export function LoadingScreen({ onComplete, playerA, playerB }: LoadingScreenPro
                     <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-8">
                         <Avatar className="w-32 h-32 border-4 border-white/60">
                             <AvatarFallback className="bg-gradient-to-br from-orange-900/50 to-red-900/50 text-white text-4xl font-bold">
-                                {playerA[0]}
+                                {playerA?.[0] ?? "?"}
                             </AvatarFallback>
                         </Avatar>
                         <span className="text-white text-2xl font-bold tracking-wider">
-                            {playerA}
+                            {playerA ?? "Player A"}
                         </span>
                     </div>
                 </div>
@@ -93,11 +93,11 @@ export function LoadingScreen({ onComplete, playerA, playerB }: LoadingScreenPro
                     <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex flex-col items-center gap-8">
                         <Avatar className="w-32 h-32 border-4 border-white/60">
                             <AvatarFallback className="bg-gradient-to-br from-blue-900/50 to-blue-700/50 text-white text-4xl font-bold">
-                                {playerB[0]}
+                                {playerB?.[0] ?? "?"}
                             </AvatarFallback>
                         </Avatar>
                         <span className="text-white text-2xl font-bold tracking-wider">
-                            {playerB}
+                            {playerB ?? "Player B"}
                         </span>
                     </div>
                 </div>

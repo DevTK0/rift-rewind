@@ -338,7 +338,7 @@ export const aggregatePlayerStats = action({
 
         // Check if playerStats already exists
         const existingStats = await ctx.runQuery(
-            internal.queries.getPlayerStatsByPuuid,
+            api.queries.getPlayerStatsByPuuid,
             { puuid: args.puuid }
         );
 

@@ -109,7 +109,7 @@ export const getPlayersReadyForAggregation = query({
     },
 });
 
-export const getPlayerStatsByPuuid = internalQuery({
+export const getPlayerStatsByPuuid = query({
     args: {
         puuid: v.string(),
     },
@@ -120,5 +120,32 @@ export const getPlayerStatsByPuuid = internalQuery({
             .first();
 
         return stats ?? null;
+    },
+});
+
+export const searchPlayers = query({
+    args: {
+        searchTerm: v.string(),
+    },
+    handler: async (ctx, args) => {
+        if (!args.searchTerm.trim()) {
+            return [];
+        }
+
+        return await ctx.db
+            .query("players")
+            .withSearchIndex("search_players", (q) =>
+                q.search("riotIdGameName", args.searchTerm)
+            )
+            .take(10);
+    },
+});
+
+export const getUserState = query({
+    args: {},
+    handler: async (ctx) => {
+        // Get the first (and only) user state row
+        const state = await ctx.db.query("userState").first();
+        return state ?? null;
     },
 });

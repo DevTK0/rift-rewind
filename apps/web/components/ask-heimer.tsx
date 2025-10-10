@@ -4,6 +4,8 @@ import { useState } from "react"
 import { X, Send } from "lucide-react"
 import { Button } from "@workspace/ui/components/button"
 import { Input } from "@workspace/ui/components/input"
+import { useMutation } from "convex/react"
+import { api } from "@workspace/database/convex/_generated/api"
 
 interface Message {
   id: string
@@ -17,11 +19,81 @@ interface AskHeimerProps {
   onClose: () => void
 }
 
+const PRESETS = [
+  {
+    message: "Show me farming stats",
+    scrollTo: "farming",
+    highlights: [
+      { section: "farming", rowLabel: "Total Minions Killed" },
+      { section: "farming", rowLabel: "Lane Minions First 10 Minutes" },
+      { section: "gold", rowLabel: "Gold Per Minute" },
+    ],
+  },
+  {
+    message: "Highlight jungle control",
+    scrollTo: "jungle",
+    highlights: [
+      { section: "jungle", rowLabel: "Total Enemy Jungle Minions Killed" },
+      { section: "jungle", rowLabel: "Enemy Jungle Monster Kills" },
+      { section: "farming", rowLabel: "Neutral Minions Killed" },
+    ],
+  },
+  {
+    message: "Show economy overview",
+    scrollTo: "gold",
+    highlights: [
+      { section: "gold", rowLabel: "Gold Earned" },
+      { section: "gold", rowLabel: "Bounty Gold" },
+      { section: "items", rowLabel: "Items Purchased" },
+    ],
+  },
+  {
+    message: "Clear highlights",
+    scrollTo: undefined,
+    highlights: [],
+  },
+];
+
 export function AskHeimer({ isOpen, onClose }: AskHeimerProps) {
   const [messages, setMessages] = useState<Message[]>([])
   const [inputValue, setInputValue] = useState("")
+  const updateUserState = useMutation(api.mutations.updateUserState)
 
   if (!isOpen) return null
+
+  const handlePresetClick = (preset: typeof PRESETS[0]) => {
+    const userMessage: Message = {
+      id: Date.now().toString(),
+      text: preset.message,
+      sender: "user",
+      timestamp: new Date(),
+    };
+
+    setMessages((prev) => [...prev, userMessage]);
+
+    setTimeout(() => {
+      // First scroll to section, then add highlights after scroll completes
+      updateUserState({
+        highlightedRows: [],
+        scrollToSection: preset.scrollTo,
+      });
+
+      setTimeout(() => {
+        updateUserState({
+          highlightedRows: preset.highlights,
+          scrollToSection: preset.scrollTo,
+        });
+
+        const heimerResponse: Message = {
+          id: (Date.now() + 1).toString(),
+          text: `I've highlighted the key metrics for you!`,
+          sender: "heimer",
+          timestamp: new Date(),
+        };
+        setMessages((prev) => [...prev, heimerResponse]);
+      }, 800);
+    }, 500);
+  };
 
   const handleSendMessage = () => {
     if (!inputValue.trim()) return
@@ -56,7 +128,7 @@ export function AskHeimer({ isOpen, onClose }: AskHeimerProps) {
   }
 
   return (
-    <div className="absolute top-0 right-0 w-1/2 h-full bg-sidebar border-l border-white/20 flex flex-col">
+    <div className="w-full h-full bg-sidebar border-l border-white/20 flex flex-col">
       {/* Header */}
       <div className="flex items-center justify-between p-6 border-b border-white/20">
         <h2 className="text-lg font-semibold">Ask Heimer</h2>
@@ -83,6 +155,22 @@ export function AskHeimer({ isOpen, onClose }: AskHeimerProps) {
                 <p className="text-sm">{message.text}</p>
               </div>
             </div>
+          ))}
+        </div>
+      </div>
+
+      {/* Recommendations - above input */}
+      <div className="px-6 pb-2">
+        <div className="flex flex-wrap gap-2">
+          {PRESETS.map((preset) => (
+            <Button
+              key={preset.message}
+              onClick={() => handlePresetClick(preset)}
+              variant="outline"
+              size="sm"
+            >
+              {preset.message}
+            </Button>
           ))}
         </div>
       </div>
