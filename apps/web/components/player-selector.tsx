@@ -48,7 +48,7 @@ export function PlayerSelector() {
     });
 
     return (
-        <div className="fixed top-[44px] left-0 right-0 z-50 flex items-center justify-between px-8 py-6  overflow-visible  bg-linear-170 from-rose-600  from-48% via-black  via-50% to-52% to-blue-700">
+        <div className="fixed top-[44px] left-0 right-0 z-50 flex items-center justify-between px-8 py-6  overflow-visible  bg-linear-170 from-red-600  from-49% via-violet-600  via-50% to-51% to-blue-700">
             {/* Player A Selector */}
             <div className="flex items-center gap-2">
                 <Popover open={openRegionA} onOpenChange={setOpenRegionA}>
@@ -78,7 +78,9 @@ export function PlayerSelector() {
                                             <Check
                                                 className={cn(
                                                     "ml-auto",
-                                                    regionA === region.value ? "opacity-100" : "opacity-0"
+                                                    regionA === region.value
+                                                        ? "opacity-100"
+                                                        : "opacity-0"
                                                 )}
                                             />
                                         </CommandItem>
@@ -102,43 +104,44 @@ export function PlayerSelector() {
                             <ChevronsUpDown className="opacity-50" />
                         </Button>
                     </PopoverTrigger>
-                <PopoverContent className="w-[200px] p-0">
-                    <Command shouldFilter={false}>
-                        <CommandInput
-                            placeholder="Search player..."
-                            className="h-9"
-                            value={searchA}
-                            onValueChange={setSearchA}
-                        />
-                        <CommandList>
-                            <CommandEmpty>No player found.</CommandEmpty>
-                            <CommandGroup>
-                                {searchResultsA?.map((player) => (
-                                    <CommandItem
-                                        key={player._id}
-                                        value={player.puuid}
-                                        onSelect={() => {
-                                            setPlayerA(player);
-                                            setOpenA(false);
-                                        }}
-                                    >
-                                        {player.riotIdGameName}#
-                                        {player.riotIdTagline}
-                                        <Check
-                                            className={cn(
-                                                "ml-auto",
-                                                playerA?.puuid === player.puuid
-                                                    ? "opacity-100"
-                                                    : "opacity-0"
-                                            )}
-                                        />
-                                    </CommandItem>
-                                ))}
-                            </CommandGroup>
-                        </CommandList>
-                    </Command>
-                </PopoverContent>
-            </Popover>
+                    <PopoverContent className="w-[200px] p-0">
+                        <Command shouldFilter={false}>
+                            <CommandInput
+                                placeholder="Search player..."
+                                className="h-9"
+                                value={searchA}
+                                onValueChange={setSearchA}
+                            />
+                            <CommandList>
+                                <CommandEmpty>No player found.</CommandEmpty>
+                                <CommandGroup>
+                                    {searchResultsA?.map((player) => (
+                                        <CommandItem
+                                            key={player._id}
+                                            value={player.puuid}
+                                            onSelect={() => {
+                                                setPlayerA(player);
+                                                setOpenA(false);
+                                            }}
+                                        >
+                                            {player.riotIdGameName}#
+                                            {player.riotIdTagline}
+                                            <Check
+                                                className={cn(
+                                                    "ml-auto",
+                                                    playerA?.puuid ===
+                                                        player.puuid
+                                                        ? "opacity-100"
+                                                        : "opacity-0"
+                                                )}
+                                            />
+                                        </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                            </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </Popover>
             </div>
 
             {/* Spacer for center alignment */}
@@ -160,43 +163,44 @@ export function PlayerSelector() {
                             <ChevronsUpDown className="opacity-50" />
                         </Button>
                     </PopoverTrigger>
-                <PopoverContent className="w-[200px] p-0">
-                    <Command shouldFilter={false}>
-                        <CommandInput
-                            placeholder="Search player..."
-                            className="h-9"
-                            value={searchB}
-                            onValueChange={setSearchB}
-                        />
-                        <CommandList>
-                            <CommandEmpty>No player found.</CommandEmpty>
-                            <CommandGroup>
-                                {searchResultsB?.map((player) => (
-                                    <CommandItem
-                                        key={player._id}
-                                        value={player.puuid}
-                                        onSelect={() => {
-                                            setPlayerB(player);
-                                            setOpenB(false);
-                                        }}
-                                    >
-                                        {player.riotIdGameName}#
-                                        {player.riotIdTagline}
-                                        <Check
-                                            className={cn(
-                                                "ml-auto",
-                                                playerB?.puuid === player.puuid
-                                                    ? "opacity-100"
-                                                    : "opacity-0"
-                                            )}
-                                        />
-                                    </CommandItem>
-                                ))}
-                            </CommandGroup>
-                        </CommandList>
-                    </Command>
-                </PopoverContent>
-            </Popover>
+                    <PopoverContent className="w-[200px] p-0">
+                        <Command shouldFilter={false}>
+                            <CommandInput
+                                placeholder="Search player..."
+                                className="h-9"
+                                value={searchB}
+                                onValueChange={setSearchB}
+                            />
+                            <CommandList>
+                                <CommandEmpty>No player found.</CommandEmpty>
+                                <CommandGroup>
+                                    {searchResultsB?.map((player) => (
+                                        <CommandItem
+                                            key={player._id}
+                                            value={player.puuid}
+                                            onSelect={() => {
+                                                setPlayerB(player);
+                                                setOpenB(false);
+                                            }}
+                                        >
+                                            {player.riotIdGameName}#
+                                            {player.riotIdTagline}
+                                            <Check
+                                                className={cn(
+                                                    "ml-auto",
+                                                    playerB?.puuid ===
+                                                        player.puuid
+                                                        ? "opacity-100"
+                                                        : "opacity-0"
+                                                )}
+                                            />
+                                        </CommandItem>
+                                    ))}
+                                </CommandGroup>
+                            </CommandList>
+                        </Command>
+                    </PopoverContent>
+                </Popover>
                 <Popover open={openRegionB} onOpenChange={setOpenRegionB}>
                     <PopoverTrigger asChild>
                         <Button
@@ -224,7 +228,9 @@ export function PlayerSelector() {
                                             <Check
                                                 className={cn(
                                                     "ml-auto",
-                                                    regionB === region.value ? "opacity-100" : "opacity-0"
+                                                    regionB === region.value
+                                                        ? "opacity-100"
+                                                        : "opacity-0"
                                                 )}
                                             />
                                         </CommandItem>

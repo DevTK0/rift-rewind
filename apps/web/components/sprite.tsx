@@ -32,6 +32,7 @@ export function Sprite({ className = "", size = 24, delay = 0 }: SpriteProps) {
             fill="none"
             xmlns="http://www.w3.org/2000/svg"
             className={className}
+            data-sprite="true"
         >
             <m.g
                 fill="#ef4444"

@@ -12,6 +12,7 @@ interface PlayerState {
     viewMode: ViewMode;
     selectedRole: string | null;
     selectedChampion: string | null;
+    turretPlaced: boolean;
     // Each stat gets its own key in the format: "statKey_playerA" or "statKey_playerB"
     [key: string]: any;
 }
@@ -22,6 +23,7 @@ export const playerStore = new Store<PlayerState>({
     viewMode: "overall",
     selectedRole: null,
     selectedChampion: null,
+    turretPlaced: false,
 });
 
 export const setPlayerA = (player: Player | null) => {
@@ -58,6 +60,13 @@ export const setSelectedChampion = (champion: string | null) => {
         ...state,
         selectedChampion: champion,
         viewMode: "byChampion",
+    }));
+};
+
+export const setTurretPlaced = (placed: boolean) => {
+    playerStore.setState((state) => ({
+        ...state,
+        turretPlaced: placed,
     }));
 };
 

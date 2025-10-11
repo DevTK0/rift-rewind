@@ -5,6 +5,11 @@ interface HighlightedRow {
     rowLabel: string;
 }
 
+interface SelectedRow {
+    section: string;
+    label: string;
+}
+
 interface StatsState {
     // Individual stat values stored as "statKey_playerA" or "statKey_playerB"
     [key: string]: any;
@@ -12,12 +17,16 @@ interface StatsState {
     highlightedRows: HighlightedRow[];
     scrollToSection?: string;
     lastUpdated: number;
+    selectedRow?: SelectedRow | null;
+    fireMissiles?: number; // Timestamp to trigger missile firing
 }
 
 export const statsStore = new Store<StatsState>({
     highlightedRows: [],
     scrollToSection: undefined,
     lastUpdated: 0,
+    selectedRow: null,
+    fireMissiles: undefined,
 });
 
 // Set individual stat value
@@ -48,5 +57,21 @@ export const setUserState = (highlightedRows: HighlightedRow[], scrollToSection?
         highlightedRows,
         scrollToSection,
         lastUpdated: Date.now(),
+    }));
+};
+
+// Set selected row
+export const setSelectedRow = (selectedRow: SelectedRow | null) => {
+    statsStore.setState((state) => ({
+        ...state,
+        selectedRow,
+    }));
+};
+
+// Trigger missile firing
+export const triggerMissiles = () => {
+    statsStore.setState((state) => ({
+        ...state,
+        fireMissiles: Date.now(),
     }));
 };

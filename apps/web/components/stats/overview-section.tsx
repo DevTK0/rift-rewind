@@ -11,10 +11,7 @@ import {
     XAxis,
     YAxis,
 } from "recharts";
-import {
-    Card,
-    CardContent,
-} from "@workspace/ui/components/card";
+import { Card, CardContent } from "@workspace/ui/components/card";
 import {
     ChartConfig,
     ChartContainer,
@@ -35,31 +32,19 @@ const chartData = [
     { category: "Teamplay", score: 78 },
 ];
 
-const chartConfig = {
+const chartConfigPlayerA = {
     score: {
         label: "Score",
-        color: "hsl(var(--chart-1))",
-    },
-    label: {
-        color: "hsl(var(--background))",
+        color: "lab(55.4814% 75.0732 48.8528)", // red-500
     },
 } satisfies ChartConfig;
 
-const chartDataPlayerA = [
-    { category: "Farming", score: 78 },
-    { category: "Offense", score: 82 },
-    { category: "Defense", score: 75 },
-    { category: "Utility", score: 68 },
-    { category: "Teamplay", score: 71 },
-];
-
-const chartDataPlayerB = [
-    { category: "Farming", score: 85 },
-    { category: "Offense", score: 72 },
-    { category: "Defense", score: 68 },
-    { category: "Utility", score: 91 },
-    { category: "Teamplay", score: 78 },
-];
+const chartConfigPlayerB = {
+    score: {
+        label: "Score",
+        color: "lab(54.1736% 13.3369 -74.6839)", // blue-500
+    },
+} satisfies ChartConfig;
 
 const categories = ["Farming", "Offense", "Defense", "Utility", "Teamplay"];
 
@@ -109,19 +94,6 @@ export function OverviewSection({ playerA, playerB }: OverviewSectionProps) {
         <section className="min-h-screen flex flex-col items-center justify-center p-4 md:p-8">
             <div className="w-full max-w-6xl">
                 <div className="relative flex items-center justify-center gap-4 mb-12 py-6 px-8 overflow-hidden rounded-lg">
-                    {/* Red to Blue diagonal gradient background */}
-                    <div className="absolute inset-0 bg-gradient-to-r from-red-900 via-red-700 to-orange-600"
-                        style={{
-                            clipPath: "polygon(0 0, 60% 0, 40% 100%, 0 100%)",
-                        }}
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-l from-blue-900 via-blue-700 to-blue-600"
-                        style={{
-                            clipPath: "polygon(60% 0, 100% 0, 100% 100%, 40% 100%)",
-                        }}
-                    />
-
-                    {/* Content */}
                     <span className="text-xl text-white relative z-10">🏆</span>
                     <h2 className="text-3xl font-bold text-white relative z-10">
                         {playerA.riotIdGameName} vs {playerB.riotIdGameName}
@@ -134,7 +106,7 @@ export function OverviewSection({ playerA, playerB }: OverviewSectionProps) {
                             {/* Player A Chart (Right to Left) */}
                             <div className="flex justify-end min-w-0">
                                 <ChartContainer
-                                    config={chartConfig}
+                                    config={chartConfigPlayerA}
                                     className="w-full min-w-0"
                                 >
                                     <BarChart
@@ -172,7 +144,7 @@ export function OverviewSection({ playerA, playerB }: OverviewSectionProps) {
                                                 dataKey="score"
                                                 position="insideLeft"
                                                 offset={8}
-                                                className="fill-background"
+                                                className="fill-white"
                                                 fontSize={12}
                                             />
                                         </Bar>
@@ -195,7 +167,7 @@ export function OverviewSection({ playerA, playerB }: OverviewSectionProps) {
                             {/* Player B Chart (Left to Right) */}
                             <div className="flex justify-start min-w-0">
                                 <ChartContainer
-                                    config={chartConfig}
+                                    config={chartConfigPlayerB}
                                     className="w-full min-w-0"
                                 >
                                     <BarChart
@@ -232,7 +204,7 @@ export function OverviewSection({ playerA, playerB }: OverviewSectionProps) {
                                                 dataKey="score"
                                                 position="insideLeft"
                                                 offset={8}
-                                                className="fill-background"
+                                                className="fill-white"
                                                 fontSize={12}
                                             />
                                         </Bar>
