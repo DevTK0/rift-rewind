@@ -17,25 +17,25 @@ async function main() {
 
     const client = new ConvexHttpClient(CONVEX_URL);
 
-    const region = "americas";
+    const region = "kr";
     const workerId = 1;
     const playersPerDivision = 100;
 
     // Define tiers and divisions
-    const regularTiers = [
-        { tier: "IRON", division: "IV" },
-        { tier: "BRONZE", division: "IV" },
-        { tier: "SILVER", division: "IV" },
-        { tier: "GOLD", division: "IV" },
-        { tier: "PLATINUM", division: "IV" },
-        { tier: "EMERALD", division: "IV" },
-        { tier: "DIAMOND", division: "IV" },
+    const regularTiers: { tier: string; division: string; count: number }[] = [
+        // { tier: "IRON", division: "IV" },
+        // { tier: "BRONZE", division: "IV" },
+        // { tier: "SILVER", division: "IV" },
+        // { tier: "GOLD", division: "IV" },
+        // { tier: "PLATINUM", division: "IV" },
+        // { tier: "EMERALD", division: "IV" },
+        // { tier: "DIAMOND", division: "IV" },
     ];
 
     const highEloTiers = [
-        { tier: "MASTER" },
-        { tier: "GRANDMASTER" },
-        { tier: "CHALLENGER" },
+        { tier: "MASTER", count: 100 },
+        { tier: "GRANDMASTER", count: 100 },
+        { tier: "CHALLENGER", count: 300 },
     ];
 
     let totalDiscovered = 0;
@@ -58,18 +58,21 @@ async function main() {
         }
 
         // Discover high elo players
-        for (const { tier } of highEloTiers) {
+        for (const { tier, count } of highEloTiers) {
             console.log(`\n🏆 Discovering ${tier} players...`);
 
-            const count = await client.action(api.actions.discoverPlayers, {
-                workerId,
-                region,
-                tier,
-                count: playersPerDivision,
-            });
+            const discovered = await client.action(
+                api.actions.discoverPlayers,
+                {
+                    workerId,
+                    region,
+                    tier,
+                    count,
+                }
+            );
 
-            console.log(`✅ Discovered ${count} ${tier} players`);
-            totalDiscovered += count;
+            console.log(`✅ Discovered ${discovered} ${tier} players`);
+            totalDiscovered += discovered;
         }
 
         console.log(`\n🎉 Player discovery complete!`);

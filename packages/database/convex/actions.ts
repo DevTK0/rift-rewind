@@ -31,13 +31,12 @@ function getRiotApiKey(workerId: number): string {
 
 function getRegionalBaseUrl(region: string): string {
     const regionMap: Record<string, string> = {
-        americas: "https://americas.api.riotgames.com",
-        europe: "https://europe.api.riotgames.com",
-        asia: "https://asia.api.riotgames.com",
-        sea: "https://sea.api.riotgames.com",
+        na1: "https://americas.api.riotgames.com",
+        euw1: "https://europe.api.riotgames.com",
+        kr: "https://asia.api.riotgames.com",
     };
 
-    return regionMap[region.toLowerCase()] ?? regionMap.americas;
+    return regionMap[region.toLowerCase()] ?? regionMap.na1;
 }
 
 export const fetchPlayerMatchIds = action({
@@ -323,12 +322,12 @@ export const discoverPlayers = action({
 
 function getPlatformUrl(region: string): string {
     const platformMap: Record<string, string> = {
-        americas: "https://na1.api.riotgames.com",
-        europe: "https://euw1.api.riotgames.com",
-        asia: "https://kr.api.riotgames.com",
+        na1: "https://na1.api.riotgames.com",
+        euw1: "https://euw1.api.riotgames.com",
+        kr: "https://kr.api.riotgames.com",
     };
 
-    return platformMap[region.toLowerCase()] ?? platformMap.americas;
+    return platformMap[region.toLowerCase()] ?? platformMap.na1;
 }
 
 export const aggregatePlayerStats = action({
