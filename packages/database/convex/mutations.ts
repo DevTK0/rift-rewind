@@ -4,10 +4,12 @@ import type { MatchDto, ParticipantDto } from "@workspace/riot-api-types";
 
 export const updateUserState = mutation({
     args: {
-        highlightedRows: v.array(v.object({
-            section: v.string(),
-            rowLabel: v.string(),
-        })),
+        highlightedRows: v.array(
+            v.object({
+                section: v.string(),
+                rowLabel: v.string(),
+            })
+        ),
         scrollToSection: v.optional(v.string()),
     },
     handler: async (ctx, args) => {
@@ -64,7 +66,7 @@ export const upsertMatch = internalMutation({
         matchId: v.string(),
         gameMode: v.string(),
         gameVersion: v.string(),
-        region: v.string(),
+        region: v.union(v.literal("na1"), v.literal("euw1"), v.literal("kr")),
         rawData: v.any(),
     },
     handler: async (ctx, args) => {
@@ -94,7 +96,9 @@ export const upsertPlayer = mutation({
         puuid: v.string(),
         riotIdGameName: v.optional(v.string()),
         riotIdTagline: v.optional(v.string()),
-        region: v.optional(v.string()),
+        region: v.optional(
+            v.union(v.literal("na1"), v.literal("euw1"), v.literal("kr"))
+        ),
         tier: v.optional(v.string()),
         division: v.optional(v.string()),
         allMatchIds: v.optional(v.array(v.string())),
@@ -112,12 +116,16 @@ export const upsertPlayer = mutation({
                 lastUpdated: Date.now(),
             };
 
-            if (args.riotIdGameName !== undefined) updateData.riotIdGameName = args.riotIdGameName;
-            if (args.riotIdTagline !== undefined) updateData.riotIdTagline = args.riotIdTagline;
+            if (args.riotIdGameName !== undefined)
+                updateData.riotIdGameName = args.riotIdGameName;
+            if (args.riotIdTagline !== undefined)
+                updateData.riotIdTagline = args.riotIdTagline;
             if (args.region !== undefined) updateData.region = args.region;
             if (args.tier !== undefined) updateData.tier = args.tier;
-            if (args.division !== undefined) updateData.division = args.division;
-            if (args.allMatchIds !== undefined) updateData.allMatchIds = args.allMatchIds;
+            if (args.division !== undefined)
+                updateData.division = args.division;
+            if (args.allMatchIds !== undefined)
+                updateData.allMatchIds = args.allMatchIds;
 
             await ctx.db.patch(existing._id, updateData);
             return existing._id;
@@ -128,7 +136,7 @@ export const upsertPlayer = mutation({
             puuid: args.puuid,
             riotIdGameName: args.riotIdGameName ?? "",
             riotIdTagline: args.riotIdTagline ?? "",
-            region: args.region ?? "",
+            region: args.region ?? "na1",
             lastUpdated: Date.now(),
             tier: args.tier,
             division: args.division,
@@ -141,7 +149,7 @@ export const upsertPlayer = mutation({
 export const createOrGetMatchJob = mutation({
     args: {
         puuid: v.string(),
-        region: v.string(),
+        region: v.union(v.literal("na1"), v.literal("euw1"), v.literal("kr")),
     },
     handler: async (ctx, args) => {
         const existing = await ctx.db
@@ -289,7 +297,11 @@ type Role = "TOP" | "JUNGLE" | "MID" | "ADC" | "SUPPORT" | "UNKNOWN";
 
 function shouldIncludeMatch(match: MatchDto): boolean {
     const { info } = match;
+    if (!info) return false;
     if (info.gameDuration < 600) return false;
+    if (!info.participants) return false;
+    if (info.participants.length === 0) return false;
+    if (!info.participants[0]) return false;
     if (info.participants[0].gameEndedInEarlySurrender) return false;
     if (![420, 440].includes(info.queueId)) return false;
     if (info.gameMode !== "CLASSIC") return false;
@@ -403,7 +415,11 @@ function addParticipantToStats(
             if (value) aggregated[key]++;
         }
         // Handle challenges object - flatten with c_ prefix
-        else if (key === "challenges" && typeof value === "object" && !Array.isArray(value)) {
+        else if (
+            key === "challenges" &&
+            typeof value === "object" &&
+            !Array.isArray(value)
+        ) {
             // Aggregate all numeric fields in challenges with c_ prefix
             for (const challengeKey in value) {
                 const challengeValue = value[challengeKey];
@@ -453,9 +469,22 @@ export const processPlayerMatchBatch = internalMutation({
 
         if (job) {
             overall = job.currentOverall;
-            championStats = new Map(Object.entries(job.currentByChampion));
+            // Load champion stats from championStatJobs table
+            const championStatJobRecords = await ctx.db
+                .query("championStatJobs")
+                .withIndex("by_job", (q) => q.eq("jobId", job._id))
+                .collect();
+            championStats = new Map(
+                championStatJobRecords.map((record) => [
+                    record.championId,
+                    record.stats,
+                ])
+            );
             roleStats = new Map(
-                Object.entries(job.currentByRole).map(([k, v]) => [k as Role, v])
+                Object.entries(job.currentByRole).map(([k, v]) => [
+                    k as Role,
+                    v,
+                ])
             );
             processedMatchIds = job.processedMatchIds;
         }
@@ -520,16 +549,39 @@ export const processPlayerMatchBatch = internalMutation({
             processedMatchCount: processedMatchIds.length,
             processedMatchIds,
             currentOverall: overall,
-            currentByChampion: Object.fromEntries(championStats),
+            currentByChampion: {}, // DEPRECATED: kept for backward compat
             currentByRole: Object.fromEntries(roleStats),
             createdAt: job?.createdAt || Date.now(),
             lastUpdated: Date.now(),
         };
 
+        let jobId: any;
         if (job) {
             await ctx.db.patch(job._id, jobData);
+            jobId = job._id;
         } else {
-            await ctx.db.insert("playerStatJobs", jobData);
+            jobId = await ctx.db.insert("playerStatJobs", jobData);
+        }
+
+        // Save champion stats to championStatJobs table
+        for (const [championId, stats] of championStats.entries()) {
+            const existing = await ctx.db
+                .query("championStatJobs")
+                .withIndex("by_puuid_champion", (q) =>
+                    q.eq("puuid", args.puuid).eq("championId", championId)
+                )
+                .first();
+
+            if (existing) {
+                await ctx.db.patch(existing._id, { stats });
+            } else {
+                await ctx.db.insert("championStatJobs", {
+                    jobId,
+                    puuid: args.puuid,
+                    championId,
+                    stats,
+                });
+            }
         }
 
         const completed = processedMatchIds.length >= player.allMatchIds.length;
@@ -576,17 +628,19 @@ export const finalizePlayerStats = internalMutation({
 
         // Average the stats
         const averagedOverall = averageStats(job.currentOverall);
-        const averagedByChampion: any = {};
         const averagedByRole: any = {};
-
-        for (const [championId, stats] of Object.entries(job.currentByChampion)) {
-            averagedByChampion[championId] = averageStats(stats);
-        }
 
         for (const [role, stats] of Object.entries(job.currentByRole)) {
             averagedByRole[role] = averageStats(stats);
         }
 
+        // Get champion stats from championStatJobs
+        const championStatJobRecords = await ctx.db
+            .query("championStatJobs")
+            .withIndex("by_job", (q) => q.eq("jobId", job._id))
+            .collect();
+
+        // Save to playerStats
         const existing = await ctx.db
             .query("playerStats")
             .withIndex("by_puuid", (q) => q.eq("puuid", args.puuid))
@@ -596,7 +650,6 @@ export const finalizePlayerStats = internalMutation({
             puuid: args.puuid,
             lastUpdated: Date.now(),
             overall: averagedOverall,
-            byChampion: averagedByChampion,
             byRole: averagedByRole,
         };
 
@@ -606,10 +659,185 @@ export const finalizePlayerStats = internalMutation({
             await ctx.db.insert("playerStats", playerStatsData);
         }
 
+        // Save each champion's stats to championStats table
+        for (const championJob of championStatJobRecords) {
+            const averagedChampStats = averageStats(championJob.stats);
+
+            const existingChampStats = await ctx.db
+                .query("championStats")
+                .withIndex("by_puuid_champion", (q) =>
+                    q
+                        .eq("puuid", args.puuid)
+                        .eq("championId", championJob.championId)
+                )
+                .first();
+
+            if (existingChampStats) {
+                await ctx.db.patch(existingChampStats._id, {
+                    stats: averagedChampStats,
+                    lastUpdated: Date.now(),
+                });
+            } else {
+                await ctx.db.insert("championStats", {
+                    puuid: args.puuid,
+                    championId: championJob.championId,
+                    stats: averagedChampStats,
+                    lastUpdated: Date.now(),
+                });
+            }
+
+            // Delete the job record
+            await ctx.db.delete(championJob._id);
+        }
+
+        // Delete main job
         await ctx.db.delete(job._id);
 
         return {
             gamesProcessed: job.currentOverall._gamesPlayed || 0,
+        };
+    },
+});
+
+export const saveSpecialPlayerStats = mutation({
+    args: {
+        region: v.union(v.literal("na1"), v.literal("euw1"), v.literal("kr")),
+        tier: v.string(),
+        division: v.optional(v.string()),
+        overall: v.any(),
+        byRole: v.any(),
+    },
+    handler: async (ctx, args) => {
+        const { region, tier, division, overall, byRole } = args;
+
+        // Create special player entry
+        const tierLabel = division ? `${tier} ${division}` : tier;
+        const specialPlayerName = `${tierLabel} Average`;
+
+        const existingSpecialPlayer = await ctx.db
+            .query("specialPlayers")
+            .filter((q) => q.eq(q.field("riotIdGameName"), specialPlayerName))
+            .filter((q) => q.eq(q.field("region"), region))
+            .first();
+
+        let specialPlayerPuuid: string;
+
+        if (existingSpecialPlayer) {
+            specialPlayerPuuid =
+                existingSpecialPlayer.puuid ||
+                `special-${region}-${tier}-${division || ""}`;
+            await ctx.db.patch(existingSpecialPlayer._id, {
+                tier,
+                division,
+                lastUpdated: Date.now(),
+            });
+        } else {
+            specialPlayerPuuid = `special-${region}-${tier}-${division || ""}`;
+            await ctx.db.insert("specialPlayers", {
+                puuid: specialPlayerPuuid,
+                riotIdGameName: specialPlayerName,
+                riotIdTagline: region.toUpperCase(),
+                region,
+                tier,
+                division,
+                lastUpdated: Date.now(),
+            });
+        }
+
+        // Save aggregated stats (overall + byRole only)
+        const existingStats = await ctx.db
+            .query("specialPlayerStats")
+            .filter((q) => q.eq(q.field("puuid"), specialPlayerPuuid))
+            .first();
+
+        const statsData = {
+            puuid: specialPlayerPuuid,
+            lastUpdated: Date.now(),
+            overall,
+            byRole,
+        };
+
+        if (existingStats) {
+            await ctx.db.patch(existingStats._id, statsData);
+        } else {
+            await ctx.db.insert("specialPlayerStats", statsData);
+        }
+
+        return {
+            success: true,
+            specialPlayerPuuid,
+        };
+    },
+});
+
+export const saveSpecialChampionStats = mutation({
+    args: {
+        specialPlayerPuuid: v.string(),
+        championId: v.string(),
+        stats: v.any(),
+    },
+    handler: async (ctx, args) => {
+        const { specialPlayerPuuid, championId, stats } = args;
+
+        const existing = await ctx.db
+            .query("specialChampionStats")
+            .withIndex("by_puuid_champion", (q) =>
+                q
+                    .eq("specialPlayerPuuid", specialPlayerPuuid)
+                    .eq("championId", championId)
+            )
+            .first();
+
+        if (existing) {
+            await ctx.db.patch(existing._id, {
+                stats,
+                lastUpdated: Date.now(),
+            });
+        } else {
+            await ctx.db.insert("specialChampionStats", {
+                specialPlayerPuuid,
+                championId,
+                stats,
+                lastUpdated: Date.now(),
+            });
+        }
+
+        return { success: true };
+    },
+});
+
+export const removeByChampionFieldBatch = internalMutation({
+    args: {
+        cursor: v.optional(v.string()),
+    },
+    handler: async (ctx, args) => {
+        const batchSize = 50;
+
+        // Paginate through playerStats
+        const result = await ctx.db.query("playerStats").paginate({
+            cursor: args.cursor || null,
+            numItems: batchSize,
+        });
+
+        let processedCount = 0;
+
+        for (const playerStat of result.page) {
+            // Use replace to remove the byChampion field entirely
+            const { byChampion, ...rest } = playerStat as any;
+
+            await ctx.db.replace(playerStat._id, {
+                ...rest,
+            });
+
+            processedCount++;
+        }
+
+        console.log(`Batch: processed ${processedCount} records`);
+
+        return {
+            processedCount,
+            isDone: result.isDone,
+            continueCursor: result.continueCursor,
         };
     },
 });

@@ -18,14 +18,16 @@ const ROLES = ["TOP", "JUNGLE", "MID", "ADC", "SUPPORT"]
 
 const LOL_CHAMPIONS = [
     { id: 103, label: "Ahri" },
+    { id: 84, label: "Akali" },
     { id: 22, label: "Ashe" },
-    { id: 157, label: "Yasuo" },
-    { id: 238, label: "Zed" },
-    { id: 7, label: "LeBlanc" },
     { id: 268, label: "Azir" },
+    { id: 79, label: "Gragas" },
+    { id: 7, label: "LeBlanc" },
+    { id: 56, label: "Nocturne" },
     { id: 61, label: "Orianna" },
     { id: 134, label: "Syndra" },
-    { id: 84, label: "Akali" },
+    { id: 157, label: "Yasuo" },
+    { id: 238, label: "Zed" },
 ]
 
 export function ChampionSelector() {

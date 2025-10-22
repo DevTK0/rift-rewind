@@ -1,6 +1,13 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+// Regional routing values for Riot API
+export const regionType = v.union(
+    v.literal("na1"),
+    v.literal("euw1"),
+    v.literal("kr")
+);
+
 const schema = defineSchema(
     {
         // Track discovered players
@@ -8,14 +15,16 @@ const schema = defineSchema(
             puuid: v.string(),
             riotIdGameName: v.string(),
             riotIdTagline: v.string(),
-            region: v.string(),
+            region: regionType,
             tier: v.optional(v.string()), // e.g., "DIAMOND", "GOLD"
             division: v.optional(v.string()), // e.g., "I", "II", "III", "IV"
             allMatchIds: v.optional(v.array(v.string())), // All ranked match IDs for this player
-            status: v.optional(v.union(
-                v.literal("processing"), // matchJobs still ongoing
-                v.literal("ready") // matchJobs completed
-            )),
+            status: v.optional(
+                v.union(
+                    v.literal("processing"), // matchJobs still ongoing
+                    v.literal("ready") // matchJobs completed
+                )
+            ),
             lastUpdated: v.number(),
         })
             .index("by_puuid", ["puuid"])
@@ -26,12 +35,29 @@ const schema = defineSchema(
                 filterFields: ["region"],
             }),
 
+        specialPlayers: defineTable({
+            puuid: v.optional(v.string()),
+            riotIdGameName: v.string(),
+            riotIdTagline: v.string(),
+            region: regionType,
+            tier: v.optional(v.string()), // e.g., "DIAMOND", "GOLD"
+            division: v.optional(v.string()), // e.g., "I", "II", "III", "IV"
+            allMatchIds: v.optional(v.array(v.string())), // All ranked match IDs for this player
+            lastUpdated: v.number(),
+        })
+            .index("by_puuid", ["puuid"])
+            .index("by_tier", ["tier"])
+            .searchIndex("search_players", {
+                searchField: "riotIdGameName",
+                filterFields: ["region"],
+            }),
+
         // Store unique matches with raw API data (RANKED_SOLO_5x5 only)
         matches: defineTable({
             matchId: v.string(),
             gameMode: v.string(),
             gameVersion: v.string(),
-            region: v.string(),
+            region: regionType,
             rawData: v.any(), // Full match API response
         }).index("by_matchId", ["matchId"]),
 
@@ -45,7 +71,7 @@ const schema = defineSchema(
         // Track match processing jobs for player match history
         matchJobs: defineTable({
             puuid: v.string(),
-            region: v.string(),
+            region: regionType,
 
             // Match ID discovery phase
             allMatchIds: v.array(v.string()), // All ranked match IDs for this player
@@ -71,27 +97,64 @@ const schema = defineSchema(
             processedMatchCount: v.number(),
             processedMatchIds: v.array(v.string()),
             currentOverall: v.any(),
-            currentByChampion: v.any(),
             currentByRole: v.any(),
             createdAt: v.number(),
             lastUpdated: v.number(),
         }).index("by_puuid", ["puuid"]),
+
+        // Per-champion stats during aggregation job
+        championStatJobs: defineTable({
+            jobId: v.id("playerStatJobs"),
+            puuid: v.string(),
+            championId: v.string(),
+            stats: v.any(), // Accumulating stats for this champion
+        })
+            .index("by_job", ["jobId"])
+            .index("by_puuid_champion", ["puuid", "championId"]),
 
         // Aggregated player statistics (final, completed)
         playerStats: defineTable({
             puuid: v.string(),
             lastUpdated: v.number(),
             overall: v.any(),
-            byChampion: v.any(), // { [championId: number]: AggregatedStats }
             byRole: v.any(), // { [role: string]: AggregatedStats }
         }).index("by_puuid", ["puuid"]),
 
+        // Per-champion stats for individual players
+        championStats: defineTable({
+            puuid: v.string(),
+            championId: v.string(),
+            stats: v.any(), // AggregatedStats for this champion
+            lastUpdated: v.number(),
+        })
+            .index("by_puuid", ["puuid"])
+            .index("by_puuid_champion", ["puuid", "championId"]),
+
+        // Per-champion stats for special players (tier averages, etc.)
+        specialPlayerStats: defineTable({
+            puuid: v.optional(v.string()),
+            lastUpdated: v.number(),
+            overall: v.any(),
+            byRole: v.any(),
+        }),
+
+        specialChampionStats: defineTable({
+            specialPlayerPuuid: v.string(),
+            championId: v.string(),
+            stats: v.any(),
+            lastUpdated: v.number(),
+        })
+            .index("by_puuid", ["specialPlayerPuuid"])
+            .index("by_puuid_champion", ["specialPlayerPuuid", "championId"]),
+
         // Track user UI state (single row for now, no user ID)
         userState: defineTable({
-            highlightedRows: v.array(v.object({
-                section: v.string(), // "farming", "jungle", "gold", "items"
-                rowLabel: v.string(), // The stat label to highlight
-            })),
+            highlightedRows: v.array(
+                v.object({
+                    section: v.string(), // "farming", "jungle", "gold", "items"
+                    rowLabel: v.string(), // The stat label to highlight
+                })
+            ),
             scrollToSection: v.optional(v.string()), // Section to scroll to
             placedTurret: v.optional(v.boolean()), // Whether turret is placed (when coaching assistant is open)
             lastUpdated: v.number(),

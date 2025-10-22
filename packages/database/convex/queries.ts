@@ -141,6 +141,86 @@ export const searchPlayers = query({
     },
 });
 
+export const getPlayersByTier = query({
+    args: {
+        tier: v.string(),
+        division: v.optional(v.string()),
+        region: v.string(),
+    },
+    handler: async (ctx, args) => {
+        const players = await ctx.db
+            .query("players")
+            .withIndex("by_tier", (q) => q.eq("tier", args.tier))
+            .filter((q) =>
+                args.division
+                    ? q.eq(q.field("division"), args.division)
+                    : q.eq(q.field("division"), undefined)
+            )
+            .filter((q) => q.eq(q.field("region"), args.region))
+            .collect();
+
+        return players;
+    },
+});
+
+export const getChampionStatsByPuuid = query({
+    args: { puuid: v.string() },
+    handler: async (ctx, args) => {
+        const championStats = await ctx.db
+            .query("championStats")
+            .withIndex("by_puuid", (q) => q.eq("puuid", args.puuid))
+            .collect();
+
+        return championStats;
+    },
+});
+
+export const getChampionStats = query({
+    args: {
+        puuid: v.string(),
+        championId: v.string(),
+    },
+    handler: async (ctx, args) => {
+        const stats = await ctx.db
+            .query("championStats")
+            .withIndex("by_puuid_champion", (q) =>
+                q.eq("puuid", args.puuid).eq("championId", args.championId)
+            )
+            .first();
+
+        return stats ?? null;
+    },
+});
+
+export const getSpecialChampionStatsByPuuid = query({
+    args: { puuid: v.string() },
+    handler: async (ctx, args) => {
+        const championStats = await ctx.db
+            .query("specialChampionStats")
+            .withIndex("by_puuid", (q) => q.eq("specialPlayerPuuid", args.puuid))
+            .collect();
+
+        return championStats;
+    },
+});
+
+export const getSpecialChampionStats = query({
+    args: {
+        puuid: v.string(),
+        championId: v.string(),
+    },
+    handler: async (ctx, args) => {
+        const stats = await ctx.db
+            .query("specialChampionStats")
+            .withIndex("by_puuid_champion", (q) =>
+                q.eq("specialPlayerPuuid", args.puuid).eq("championId", args.championId)
+            )
+            .first();
+
+        return stats ?? null;
+    },
+});
+
 export const getUserState = query({
     args: {},
     handler: async (ctx) => {

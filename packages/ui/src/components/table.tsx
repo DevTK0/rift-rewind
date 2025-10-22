@@ -56,18 +56,20 @@ const TableRow = React.forwardRef<
   HTMLTableRowElement,
   React.ComponentProps<"tr"> & { asChild?: boolean }
 >(({ className, asChild, ...props }, ref) => {
-  const Comp = asChild ? React.Fragment : "tr"
-  const trProps = asChild ? {} : {
-    ref,
-    "data-slot": "table-row",
-    className: cn(
-      "hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors",
-      className
-    ),
+  if (asChild) {
+    return <React.Fragment {...props} />
   }
 
   return (
-    <Comp {...trProps} {...props} />
+    <tr
+      ref={ref}
+      data-slot="table-row"
+      className={cn(
+        "hover:bg-muted/50 data-[state=selected]:bg-muted border-b transition-colors",
+        className
+      )}
+      {...props}
+    />
   )
 })
 TableRow.displayName = "TableRow"

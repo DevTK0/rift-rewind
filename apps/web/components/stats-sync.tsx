@@ -15,7 +15,7 @@ export function StatsSync() {
     const selectedRole = useStore(playerStore, (state) => state.selectedRole);
     const selectedChampion = useStore(playerStore, (state) => state.selectedChampion);
 
-    // Query player stats
+    // Query player stats (overall + byRole)
     const statsA = useQuery(
         api.queries.getPlayerStatsByPuuid,
         playerA ? { puuid: playerA.puuid } : "skip"
@@ -25,18 +25,33 @@ export function StatsSync() {
         playerB ? { puuid: playerB.puuid } : "skip"
     );
 
+    // Query champion stats separately when in byChampion mode
+    const championStatsA = useQuery(
+        api.queries.getChampionStats,
+        playerA && viewMode === "byChampion" && selectedChampion
+            ? { puuid: playerA.puuid, championId: selectedChampion }
+            : "skip"
+    );
+    const championStatsB = useQuery(
+        api.queries.getChampionStats,
+        playerB && viewMode === "byChampion" && selectedChampion
+            ? { puuid: playerB.puuid, championId: selectedChampion }
+            : "skip"
+    );
+
     // Query user state
     const userState = useQuery(api.queries.getUserState);
 
     // Helper to get the right stats based on view mode
-    const getStats = (playerStats: any) => {
+    const getStats = (playerStats: any, championStats: any) => {
         if (!playerStats) return {};
         if (viewMode === "overall") return playerStats.overall || {};
         if (viewMode === "byRole" && selectedRole) {
             return playerStats.byRole?.[selectedRole] || {};
         }
         if (viewMode === "byChampion" && selectedChampion) {
-            return playerStats.byChampion?.[selectedChampion] || {};
+            // Use new championStats table if available, fallback to deprecated byChampion field
+            return championStats?.stats || playerStats.byChampion?.[selectedChampion] || {};
         }
         return playerStats.overall || {};
     };
@@ -45,8 +60,8 @@ export function StatsSync() {
     useEffect(() => {
         if (!statsA || !statsB) return;
 
-        const statsAData = getStats(statsA);
-        const statsBData = getStats(statsB);
+        const statsAData = getStats(statsA, championStatsA);
+        const statsBData = getStats(statsB, championStatsB);
 
         const statsAUpdate: Record<string, number> = {
             totalMinionsKilled: statsAData.totalMinionsKilled || 0,
@@ -88,7 +103,7 @@ export function StatsSync() {
 
         setPlayerStats("A", statsAUpdate);
         setPlayerStats("B", statsBUpdate);
-    }, [statsA, statsB, viewMode, selectedRole, selectedChampion]);
+    }, [statsA, statsB, championStatsA, championStatsB, viewMode, selectedRole, selectedChampion]);
 
     // Sync user state to store
     useEffect(() => {
